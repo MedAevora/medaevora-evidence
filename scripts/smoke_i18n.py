@@ -54,7 +54,8 @@ def verify(base, screenshot=None):
         other.fill("#outcome", "Example outcome")
         other.locator('[data-do="saveNew"]').first.click()
         other.set_input_files(
-            "#file", Path(__file__).resolve().parents[1] / "examples/v10/A_synthetic.csv"
+            "#file",
+            Path(__file__).resolve().parents[1] / "examples/v10/A_synthetic.csv",
         )
         for action in ("preview", "append", "saveCheck"):
             other.locator(f'[data-do="{action}"]').first.click()
