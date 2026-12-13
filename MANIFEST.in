@@ -1,0 +1,10 @@
+include AGENTS.md ARCHITECTURE.md CHANGELOG.md CITATION.cff CODE_OF_CONDUCT.md CONTRIBUTING.md DEVELOPMENT.md GOVERNANCE.md INSTALLATION.md MIGRATION.md README.zh-CN.md ROADMAP.md SECURITY.md THIRD_PARTY_NOTICES
+include Dockerfile docker-compose.yml .dockerignore .env.example
+include requirements*.txt
+recursive-include docs *.md *.json studio-demo.png
+recursive-include examples/v10 *.csv
+recursive-include third_party *.md *.json *.rst biopython-LICENSE
+include scripts/build_candidate.py scripts/readiness.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/smoke_i18n.py scripts/smoke_studio_v10.py scripts/validate_studio_v10.py
+include scripts/quickstart.sh scripts/quickstart.ps1 scripts/docker-entrypoint.sh
+include tests/test_v9_studio.py tests/test_v10_studio.py tests/test_global_readiness.py
+global-exclude *.py[cod] __pycache__ .DS_Store

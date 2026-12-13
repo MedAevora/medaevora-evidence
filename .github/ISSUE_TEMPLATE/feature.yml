@@ -1,0 +1,11 @@
+name: Feature request
+description: Describe a research or engineering workflow improvement
+title: "[Feature] "
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow and acceptance criteria
+      description: Include the route, current obstacle, desired behavior and a concrete verification example.
+    validations:
+      required: true

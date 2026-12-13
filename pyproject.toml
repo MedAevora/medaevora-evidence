@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medaevora-evidence"
+dynamic = ["version", "dependencies"]
+description = "Local-first evidence synthesis and meta-analysis workbench"
+readme = "README.md"
+requires-python = ">=3.10"
+maintainers = [{name = "MedAevora"}]
+
+[project.urls]
+Organization = "https://github.com/MedAevora"
+Repository = "https://github.com/MedAevora/medaevora-evidence"
+
+[project.scripts]
+medaevora-evidence = "medaevora_evidence.__main__:dispatch"
+metasearch = "metasearch.__main__:dispatch"
+
+[tool.setuptools.dynamic]
+version = {attr = "medaevora_evidence.__version__"}
+dependencies = {file = "requirements.txt"}
+
+[tool.setuptools.packages.find]
+include = ["medaevora_evidence", "medaevora_evidence.*", "metasearch"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"medaevora_evidence.v9" = ["static/*"]
+"medaevora_evidence.v10" = ["static/*", "static/locales/*", "statistics/*.R", "statistics/*.lock"]
+"medaevora_evidence.v3" = ["dashboard.html", "dashboard.js", "dashboard.css"]
+
+[tool.ruff]
+target-version = "py310"

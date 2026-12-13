@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MedAevora Evidence V9 · 多数据库循证 Meta 分析平台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=settings-1" />
+</head>
+<body class="settings-only">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">V10</div>
+        <div>
+          <div class="brand-title">MedAevora Evidence</div>
+          <div class="brand-sub">多库检索 · 持久化登录 · 多大模型 AI</div>
+        </div>
+      </div>
+
+      <a href="/studio" class="btn btn-primary">进入 V10 研究工作台 →</a>
+      <div class="project-picker">
+        <label>当前研究课题</label>
+        <select id="project-select"></select>
+        <div class="btn-row" style="margin-top:6px;">
+          <button id="btn-new-project" class="btn btn-sm btn-outline" style="flex:1;">+ 新建课题</button>
+          <button id="btn-manage-projects" class="btn btn-sm btn-outline" style="flex:1;">⚙ 管理/删除</button>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-tabs">
+        <button class="nav-item active" data-tab="setup">1. 初始化与持久化登录</button>
+        <button class="nav-item" data-tab="protocol">2. 课题与 PICOS 方案</button>
+        <button class="nav-item" data-tab="queries">3. 多库检索式工坊</button>
+        <button class="nav-item" data-tab="search">4. 多库检索与文献获取</button>
+        <button class="nav-item" data-tab="dedup">5. 智能去重与文献库</button>
+        <button class="nav-item" data-tab="screen">6. AI+人工筛选与 PRISMA</button>
+        <button class="nav-item" data-tab="fulltext">7. 全文获取与 PDF 上传</button>
+        <button class="nav-item" data-tab="extraction">8. 数据提取与偏倚评估</button>
+        <button class="nav-item" data-tab="meta">9. 传统 Meta 与发表出图</button>
+        <button class="nav-item" data-tab="nma">10. 网状 Meta (NMA) 与排序</button>
+      </nav>
+
+      <label for="legacy-locale" data-l10n="语言">Language</label>
+      <select id="legacy-locale"></select>
+      <div class="sidebar-footer">
+        <div id="status-pill" class="pill pill-muted">加载中...</div>
+        <div class="muted" style="font-size:11px;margin-top:8px;line-height:1.45;">所有者：<strong>rockybill</strong><br/>仅供学习与科研使用 · 禁止商业用途</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div id="top-process-line" class="process-bar-card">
+        <div class="process-bar-head">
+          <strong style="color:#0f172a;">🧭 全流程过程线（点击节点直达对应步骤）</strong>
+          <div class="process-legend">
+            <span class="legend-item"><i class="legend-dot done"></i> 已完成</span>
+            <span class="legend-item"><i class="legend-dot partial"></i> 部分完成 / 待补齐</span>
+            <span class="legend-item"><i class="legend-dot pending"></i> 未开始</span>
+            <span class="legend-item"><i class="legend-dot current"></i> 当前所在步</span>
+          </div>
+        </div>
+        <div id="top-process-nodes" class="process-track-nodes"></div>
+      </div>
+      <div id="toast" class="toast hidden"></div>
+      <div id="global-task-bar" class="task-bar hidden">
+        <div class="task-bar-info">
+          <div id="global-task-title" class="task-bar-title">正在处理中...</div>
+          <div class="progress-track"><div id="global-task-fill" class="progress-fill indeterminate" style="width:0%"></div></div>
+        </div>
+        <button id="btn-global-cancel" class="btn btn-sm btn-danger">🛑 中断并释放资源</button>
+      </div>
+
+      <!-- TAB 1: SETUP & ONBOARDING -->
+      <section id="tab-setup" class="tab-panel active">
+        <header class="page-head">
+          <div>
+            <h1>初始化向导与持久化登录</h1>
+            <p>首次使用请完成以下 4 步初始化。所有密钥和浏览器登录态均只保存在您本机 <code>~/.metasearch</code> 目录中。</p>
+          </div>
+          <button id="btn-refresh-setup" class="btn btn-outline">刷新环境检测</button>
+        </header>
+
+        <div class="checklist-grid" id="onboarding-checklist"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>A. 机构认证与持久化浏览器登录</h2>
+            <p class="muted">浏览器支持<strong>同一窗口多标签页打开</strong>，无需关闭旧页面。若使用学校 <strong>WebVPN</strong>，请在浏览器登录后于 WebVPN 首页打开各数据库并点击下方「同步机构多库入口」，系统会记住代理地址供后续自动化检索免密直达。</p>
+            <div class="form-row">
+              <label>选择机构/网络访问方式</label>
+              <select id="cfg-preset"></select>
+            </div>
+            <div class="form-row">
+              <label>机构统一认证 / WebVPN 入口 URL</label>
+              <input id="cfg-entry" type="url" placeholder="https://vpn.lzu.edu.cn/" />
+            </div>
+            <div class="btn-row">
+              <button id="btn-save-inst" class="btn btn-outline">保存机构设置</button>
+              <button id="btn-launch-login" class="btn btn-primary">打开持久化浏览器登录中心</button>
+              <button id="btn-sync-inst" class="btn btn-success">同步机构多库入口</button>
+              <a id="btn-open-novnc" class="btn btn-outline hidden" href="/vnc/vnc.html?autoconnect=true&resize=scale&path=vnc/websockify" target="_blank" rel="noopener">🖥️ 打开远程浏览器画面 (WebVPN扫码/验证码)</a>
+            </div>
+            <div id="browser-login-status" class="status-box" style="margin-top:12px;">浏览器状态：待启动</div>
+          </div>
+
+          <div class="card">
+            <h2>B. 国产 / 通用大模型配置（多模型可选）</h2>
+            <p class="muted">支持 MiniMax、DeepSeek、通义千问、智谱 GLM、Kimi、字节豆包、百度千帆及自定义 OpenAI 接口。用于 PICOS、多库检索式、AI 初筛与提取。</p>
+            <div class="form-row">
+              <label>选择大模型平台</label>
+              <select id="cfg-llm-provider"></select>
+            </div>
+            <div class="form-row">
+              <label>API Key</label>
+              <input id="cfg-minimax-key" type="password" placeholder="粘贴对应平台的 API Key（留空保留已保存密钥）" />
+            </div>
+            <div class="grid-2-tight">
+              <div class="form-row">
+                <label>API Base URL</label>
+                <input id="cfg-minimax-url" placeholder="https://api.minimaxi.com/v1" />
+              </div>
+              <div class="form-row">
+                <div class="head-inline" style="margin-bottom:4px;">
+                  <label style="margin:0;">模型名称</label>
+                  <button id="btn-fetch-llm-models" type="button" class="btn btn-sm btn-outline" style="padding:2px 8px;font-size:11.5px;">🔍 智能获取可用模型</button>
+                </div>
+                <select id="cfg-llm-model-select" style="margin-bottom:6px;"></select>
+                <input id="cfg-minimax-model" list="minimax-models" placeholder="可从上方列表选择，或直接自定义填写模型名称" />
+                <datalist id="minimax-models"></datalist>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btn-save-minimax" class="btn btn-outline">保存大模型配置</button>
+              <button id="btn-test-minimax" class="btn btn-primary">测试大模型连通性</button>
+            </div>
+            <div id="minimax-test-status" class="status-box" style="margin-top:12px;">尚未测试</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>C. 工作区与学术数据库 API 密钥（可选）</h2>
+          <p class="muted">所有开放接口与商业数据库 API 密钥统一在此管理。点击右侧「去申请/配置 ↗」可直接在新标签打开对应官网控制台获取密钥；保存后本机脱敏展示 ✅ 已配置。</p>
+          <div class="grid-3">
+            <div class="form-row"><label>工作区路径</label><input id="cfg-workspace" /></div>
+            <div class="form-row"><label>OPENALEX_API_KEY (OpenAlex) <span id="badge-OPENALEX_API_KEY" class="pill pill-muted">未配置</span> <a class="key-link" href="https://openalex.org/settings/api" target="_blank" rel="noopener">去获取/配置 ↗</a></label><input id="key-OPENALEX_API_KEY" type="password" placeholder="粘贴 OpenAlex API Key（无密钥也可免费分页）" /></div>
+            <div class="form-row"><label>NCBI_EMAIL (PubMed/Crossref 邮箱) <span id="badge-NCBI_EMAIL" class="pill pill-muted">未配置</span> <a class="key-link" href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" rel="noopener">NCBI 账户 ↗</a></label><input id="key-NCBI_EMAIL" placeholder="your@email.com" /></div>
+            <div class="form-row"><label>NCBI_API_KEY (PubMed 提速至10次/秒) <span id="badge-NCBI_API_KEY" class="pill pill-muted">未配置</span> <a class="key-link" href="https://account.ncbi.nlm.nih.gov/settings/" target="_blank" rel="noopener">申请 Key ↗</a></label><input id="key-NCBI_API_KEY" type="password" placeholder="粘贴 NCBI API Key（免密也可用）" /></div>
+            <div class="form-row"><label>UNPAYWALL_EMAIL (OA 全文邮箱) <span id="badge-UNPAYWALL_EMAIL" class="pill pill-muted">未配置</span> <a class="key-link" href="https://unpaywall.org/products/api" target="_blank" rel="noopener">API 说明 ↗</a></label><input id="key-UNPAYWALL_EMAIL" placeholder="your@email.com" /></div>
+            <div class="form-row"><label>ELSEVIER_API_KEY (Scopus/Embase) <span id="badge-ELSEVIER_API_KEY" class="pill pill-muted">未配置</span> <a class="key-link" href="https://dev.elsevier.com/apikey/manage" target="_blank" rel="noopener">Elsevier 控制台 ↗</a></label><input id="key-ELSEVIER_API_KEY" type="password" placeholder="粘贴 Elsevier API Key" /></div>
+            <div class="form-row"><label>ELSEVIER_INST_TOKEN (机构令牌) <span id="badge-ELSEVIER_INST_TOKEN" class="pill pill-muted">未配置</span> <a class="key-link" href="https://dev.elsevier.com/apikey/manage" target="_blank" rel="noopener">管理令牌 ↗</a></label><input id="key-ELSEVIER_INST_TOKEN" type="password" placeholder="粘贴 Elsevier InstToken（可选）" /></div>
+            <div class="form-row"><label>WOS_EXPANDED_API_KEY (WoS 扩展版) <span id="badge-WOS_EXPANDED_API_KEY" class="pill pill-muted">未配置</span> <a class="key-link" href="https://developer.clarivate.com/" target="_blank" rel="noopener">Clarivate 门户 ↗</a></label><input id="key-WOS_EXPANDED_API_KEY" type="password" placeholder="粘贴 Clarivate WoS Expanded Key" /></div>
+            <div class="form-row"><label>WOS_API_KEY (WoS 基础版) <span id="badge-WOS_API_KEY" class="pill pill-muted">未配置</span> <a class="key-link" href="https://developer.clarivate.com/" target="_blank" rel="noopener">Clarivate 门户 ↗</a></label><input id="key-WOS_API_KEY" type="password" placeholder="粘贴 Clarivate WoS Starter Key（可选）" /></div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-save-keys" class="btn btn-primary">保存全部设置与密钥</button>
+            <button id="btn-test-db-apis" class="btn btn-outline">🧪 检测所有数据库 API 密钥是否可用</button>
+          </div>
+          <div id="db-api-test-box" class="table-wrap hidden" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>密钥/接口</th><th>状态</th><th>耗时</th><th>实时探测详情</th></tr></thead>
+              <tbody id="db-api-test-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>D. 多数据库通道与就绪矩阵</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>数据库</th><th>访问方式</th><th>API 密钥</th><th>机构入口绑定</th><th>状态</th><th>多标签直达登录</th></tr></thead>
+              <tbody id="setup-db-matrix"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROTOCOL & PICOS -->
+      <section id="tab-protocol" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>研究课题与 PICOS 方案设计</h1>
+            <p>输入您的临床研究问题，AI 大模型可一键拆解 PICOS/PECO、纳排标准和检索核心概念。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-save-protocol" class="btn btn-outline">保存方案草案</button>
+            <button id="btn-approve-protocol" class="btn btn-primary">确认并批准方案</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="form-row">
+            <label>临床研究问题（自然语言描述）</label>
+            <div class="inline-action">
+              <input id="proto-question" placeholder="例如：探讨 SGLT2 抑制剂对非糖尿病慢性肾病患者肾脏结局和全因死亡率的疗效与安全性" />
+              <button id="btn-ai-picos" class="btn btn-primary">AI 一键生成 PICOS</button>
+            </div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="form-row"><label>课题名称</label><input id="proto-title" /></div>
+            <div class="form-row"><label>方法学框架</label>
+              <select id="proto-framework"><option>PICOS</option><option>PECO</option><option>PIRD</option><option>SPIDER</option></select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-row"><label>P - 研究人群 (Population)</label><textarea id="proto-p" rows="3"></textarea></div>
+            <div class="form-row"><label>I - 干预/暴露 (Intervention)</label><textarea id="proto-i" rows="3"></textarea></div>
+            <div class="form-row"><label>C - 对照措施 (Comparator)</label><textarea id="proto-c" rows="3"></textarea></div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="form-row"><label>O - 主要与次要结局 (每行一项)</label><textarea id="proto-o" rows="3"></textarea></div>
+            <div class="form-row"><label>S - 研究设计 (每行一项)</label><textarea id="proto-s" rows="3"></textarea></div>
+          </div>
+          <div class="grid-2-tight">
+            <div class="form-row"><label>纳入标准 (每行一项)</label><textarea id="proto-inc" rows="3"></textarea></div>
+            <div class="form-row"><label>排除标准 (每行一项)</label><textarea id="proto-exc" rows="3"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 10-DB QUERIES -->
+      <section id="tab-queries" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>多库检索式工坊（17 大核心及扩展循证库）</h1>
+            <p>为 PubMed、Embase、Cochrane、WoS、Scopus、知网、万方、维普、SinoMed、中华医学期刊，以及 OpenAlex、Europe PMC、ClinicalTrials、ChiCTR、Epistemonikos、Crossref、Google Scholar 一键生成专属检索式。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-ai-queries" class="btn btn-primary">AI 一键生成多库检索式</button>
+            <button id="btn-save-queries" class="btn btn-outline">保存全部检索式</button>
+          </div>
+        </header>
+
+        <div id="press-notes-box" class="status-box hidden" style="margin-bottom:16px;"></div>
+        <div class="query-grid" id="query-cards"></div>
+      </section>
+
+      <!-- TAB 4: 10-DB SEARCH & IMPORT -->
+      <section id="tab-search" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>多库文献检索与获取中心</h1>
+            <p>支持一键全自动检索（免费 API + 机构持久化浏览器自动翻页提取 + Crossref/OpenAlex 智能补充）及全格式题录导入。</p>
+          </div>
+          <button id="btn-auto-search-all" class="btn btn-primary">一键全自动检索多库（含补充替代）</button>
+        </header>
+
+        <div id="auto-all-status-box" class="card hidden">
+          <div class="head-inline">
+            <h2>全自动多库检索进度</h2>
+            <button id="btn-auto-search-cancel" class="btn btn-sm btn-danger">🛑 中断检索并释放浏览器</button>
+          </div>
+          <div class="progress-track light" style="margin-bottom:8px;"><div id="auto-all-progress" class="progress-fill" style="width:0%"></div></div>
+          <div id="auto-all-msg" class="status-box" style="margin-bottom:10px;">准备中...</div>
+          <div id="auto-all-steps" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h2>快捷批量导入本地导出题录（支持多数据库导出文件）</h2>
+          <p class="muted">支持格式：<code>.ris</code> · <code>.nbib</code> · <code>.bib (BibTeX)</code> · <code>.txt (知网/万方 RefWorks / EndNote / SinoMed)</code> · <code>.enw</code> · <code>.csv</code> · <code>.xlsx</code> · <code>.xml (PubMed)</code></p>
+          <div class="inline-action">
+            <select id="import-db-select" style="max-width:240px;"></select>
+            <input id="import-file-input" type="file" multiple accept=".ris,.nbib,.bib,.txt,.enw,.net,.csv,.tsv,.xlsx,.xml,.json" />
+            <button id="btn-upload-import" class="btn btn-primary">上传并解析入库</button>
+          </div>
+        </div>
+
+        <div class="db-cards-grid" id="search-db-cards"></div>
+      </section>
+
+      <!-- TAB 5: DEDUP & LIBRARY -->
+      <section id="tab-dedup" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>智能去重与题录库</h1>
+            <p>集成 GitHub 开源 <code>bib-dedupe</code> 实体匹配 + DOI / PMID / 标准化题名去重，保留各库原始贡献计数。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-run-dedup" class="btn btn-primary">一键跨库去重合并</button>
+            <a id="link-export-ris" class="btn btn-outline" target="_blank">导出 RIS</a>
+            <a id="link-export-bib" class="btn btn-outline" target="_blank">导出 BibTeX</a>
+            <a id="link-export-csv" class="btn btn-outline" target="_blank">导出 CSV</a>
+          </div>
+        </header>
+
+        <div class="metrics-bar" id="dedup-metrics"></div>
+        <div class="card">
+          <div class="inline-action" style="margin-bottom:12px;">
+            <input id="lib-search" placeholder="按题名、作者、DOI、来源库过滤文献..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>年份</th><th>题名 & 期刊</th><th>作者</th><th>来源库</th><th>DOI / PMID</th><th>摘要</th></tr></thead>
+              <tbody id="lib-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SCREENING & PRISMA -->
+      <section id="tab-screen" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>AI + 人工筛选工作台 & PRISMA 2020</h1>
+            <p>支持千篇级分页审阅、关键词检索、AI 辅助高召回预筛与人工逐篇/批量确认（AI 批量采纳仅作用于尚未人工确认的文献）。</p>
+          </div>
+          <div class="btn-row">
+            <select id="ai-screen-limit" style="max-width:210px;">
+              <option value="0">AI 预测全部未筛文献 (可跑1000+篇)</option>
+              <option value="100">仅预测前 100 篇未筛文献</option>
+              <option value="300">仅预测前 300 篇未筛文献</option>
+              <option value="20">小批试筛前 20 篇</option>
+            </select>
+            <button id="btn-ai-screen" class="btn btn-primary">🤖 启动 AI 批量预测</button>
+            <button id="btn-ai-screen-cancel" class="btn btn-danger hidden">🛑 中断预测</button>
+          </div>
+        </header>
+
+        <details class="step-guide">
+          <summary><span>💡 小白三步操作：① 点右上「🤖 启动 AI 批量预测」 → ② 采纳高把握建议或勾选「纳入/排除」 → ③ 点提示条进入第 7 步</span><span style="font-size:11.5px;color:#64748b;">展开详细说明 ▾</span></summary>
+          <div class="step-guide-body">AI 仅提供高召回预筛建议，只有您人工确认/批量采纳为「✅ 纳入」的研究才会进入第 7 步全文队列与 PRISMA 统计。对拿不准的文章可标为「❓ 待定」留作复核。</div>
+        </details>
+
+        <div id="ai-screen-progress-box" class="card hidden">
+          <div class="head-inline">
+            <span id="ai-screen-progress-msg" style="font-weight:600;">正在排队...</span>
+            <span id="ai-screen-progress-pct" class="pill pill-ok">0%</span>
+          </div>
+          <div class="progress-track light"><div id="ai-screen-progress-fill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <div id="screen-summary-bar" class="metrics-bar"></div>
+        <div id="screen-included-banner" class="banner-next hidden"></div>
+        <div id="screen-chip-bar" class="chip-bar"></div>
+
+        <div class="screen-toolbar">
+          <div class="screen-toolbar-row">
+            <input id="screen-search" placeholder="🔍 搜索题名 / 作者 / 期刊 / 摘要 / AI 理由 / DOI..." style="flex:1;min-width:240px;" />
+            <select id="screen-filter" style="max-width:190px;">
+              <option value="all">全部去重文献</option>
+              <option value="pending_human">⏳ 待人工确认</option>
+              <option value="ai_include">🤖 AI 建议：推荐纳入</option>
+              <option value="ai_uncertain">🤖 AI 建议：待定复核</option>
+              <option value="ai_exclude">🤖 AI 建议：建议排除</option>
+              <option value="ai_unpredicted">尚未被 AI 预测</option>
+              <option value="include">✅ 人工已纳入（入全文队列）</option>
+              <option value="uncertain">❓ 人工已标待定</option>
+              <option value="exclude">❌ 人工已排除</option>
+            </select>
+            <select id="screen-sort" style="max-width:180px;">
+              <option value="default">排序：默认入库顺序</option>
+              <option value="ai_include_first">排序：优先 AI 推荐纳入</option>
+              <option value="ai_conf_desc">排序：AI 把握度由高到低</option>
+              <option value="year_desc">排序：发表年份由新到旧</option>
+              <option value="abstract_first">排序：有摘要优先</option>
+            </select>
+            <select id="screen-show-limit" style="max-width:135px;">
+              <option value="50">每页 50 条</option>
+              <option value="20">每页 20 条</option>
+              <option value="100">每页 100 条</option>
+              <option value="200">每页 200 条</option>
+            </select>
+          </div>
+          <div class="screen-toolbar-row">
+            <button id="btn-sel-all-screen" class="btn btn-sm btn-outline">☑ 全选本页</button>
+            <button id="btn-sel-none-screen" class="btn btn-sm btn-outline">取消</button>
+            <span id="screen-selected-count" class="pill pill-muted">已选 0</span>
+            <button id="btn-bulk-inc" class="btn btn-sm btn-success">✅ 批量纳入</button>
+            <button id="btn-bulk-unc" class="btn btn-sm btn-outline">❓ 待定</button>
+            <button id="btn-bulk-exc" class="btn btn-sm btn-danger">❌ 排除</button>
+            <span style="margin-left:auto;"></span>
+            <button id="btn-adopt-ai-exclude-hi" class="btn btn-sm btn-outline" title="仅采纳尚未人工确认且 AI 把握度 >= 0.85 的排除建议">⚡ 采纳AI排除(≥0.85)</button>
+            <button id="btn-adopt-ai-include" class="btn btn-sm btn-outline" title="仅采纳尚未人工确认且 AI 把握度 >= 0.80 的纳入建议">⚡ 采纳AI纳入(≥0.80)</button>
+            <button id="btn-adopt-ai-shown" class="btn btn-sm btn-primary">⚡ 采纳本页未确认AI</button>
+          </div>
+        </div>
+
+        <div class="grid-screen">
+          <div>
+            <div id="screen-pager-top" class="pager-bar"></div>
+            <div id="screen-list" class="screen-list"></div>
+            <div id="screen-pager-bottom" class="pager-bar"></div>
+          </div>
+          <div class="card sticky-panel">
+            <h2>PRISMA 2020 实时流程图</h2>
+            <div id="prisma-svg-wrap" class="svg-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: FULLTEXT ACQUISITION & LOCAL PDF UPLOAD -->
+      <section id="tab-fulltext" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>7. 全文获取与本地 PDF 上传</h1>
+            <p>已纳入研究自动进入下表：支持一键批量抓取 OA 全文（成功一篇实时显示一篇）、机构浏览器捕获及本地 PDF 防重上传。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-oa-batch" class="btn btn-primary">📥 一键批量获取 OA 全文</button>
+            <button id="btn-oa-batch-cancel" class="btn btn-danger hidden">🛑 中断 OA</button>
+            <button id="btn-goto-step8" class="btn btn-success">下一步：8. AI 数据提取 →</button>
+          </div>
+        </header>
+
+        <details class="step-guide">
+          <summary><span>💡 小白三步操作：① 点「📥 一键批量获取 OA」抓免费全文 → ② 缺的用「机构浏览器」或下方上传本地 PDF → ③ 点「下一步」去提表</span><span style="font-size:11.5px;color:#64748b;">展开详细说明 ▾</span></summary>
+          <div class="step-guide-body">本地 PDF 批量上传时会自动比对 DOI / PMID / 标题 / 文件指纹：若列表中已有该文献，会自动绑定全文而不重复建行；若文件完全相同也会自动跳过。</div>
+        </details>
+
+        <div id="oa-progress-box" class="card hidden">
+          <div id="oa-progress-msg" style="font-weight:600;margin-bottom:6px;">准备检索 OA 全文...</div>
+          <div class="progress-track light"><div id="oa-progress-fill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="head-inline">
+            <div>
+              <h2 style="margin:0 0 4px;">已纳入研究全文队列 &amp; 本地 PDF 批量导入</h2>
+              <p id="ft-summary-line" class="muted" style="margin:0;">加载中...</p>
+            </div>
+          </div>
+          <div class="batch-upload-box">
+            <strong style="color:#0369a1;">📄 本地 PDF 批量上传（自动防重匹配）：</strong>
+            <input id="batch-pdf-input" type="file" accept=".pdf" multiple style="max-width:340px;background:#fff;" />
+            <button id="btn-batch-pdf-upload" class="btn btn-sm btn-primary">📤 上传并自动关联队列</button>
+            <span class="muted" style="margin:0;font-size:12px;">可跳过检索直接导入本地 PDF，或补充队列中缺失的收费文献全文。</span>
+          </div>
+          <div id="batch-upload-report" class="upload-report-box hidden"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>纳入文献与 DOI / PMID</th><th>全文获取状态</th><th>数据提取与 RoB 2</th><th>快捷操作</th></tr></thead>
+              <tbody id="ft-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: DATA EXTRACTION, MULTI-ARM & ROB 2 -->
+      <section id="tab-extraction" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>8. AI 数据提取、多臂矩阵与 RoB 2 偏倚评估</h1>
+            <p>AI 优先精读第 7 步已获取的 PDF 全文表格（无全文时退回摘要），提取双臂/多臂数据、亚组、协变量与 RoB 2 风险等级。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-ai-extract-batch" class="btn btn-primary">🤖 一键批量 AI 提取</button>
+            <button id="btn-ai-extract-batch-cancel" class="btn btn-danger hidden">🛑 中断提取</button>
+            <button id="btn-goto-step9" class="btn btn-success">下一步：9. 传统 Meta →</button>
+          </div>
+        </header>
+
+        <details class="step-guide">
+          <summary><span>💡 小白三步操作：① 选对指标（OR/RR 计数，MD/SMD 均数）并填结局名称 → ② 点「🤖 一键批量 AI 提取」 → ③ 核对表格后去第 9 或第 10 步出图</span><span style="font-size:11.5px;color:#64748b;">展开详细说明 ▾</span></summary>
+          <div class="step-guide-body">只比较两种干预（如新药 vs 对照）请选<strong>第 9 步传统 Meta</strong>；需要同时对比 3 种以上方案排名（如多药对比）请填好表中的「干预组(NMA) / 对照组(NMA)」后选<strong>第 10 步网状 Meta</strong>。论文只给中位数/四分位距时，可点「🧮 中位数转 Mean±SD」直接换算。</div>
+        </details>
+
+        <div id="extract-batch-progress-box" class="card hidden">
+          <div id="extract-batch-progress-msg" style="font-weight:600;margin-bottom:6px;">准备 AI 批量提取...</div>
+          <div class="progress-track light"><div id="extract-batch-progress-fill" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="head-inline">
+            <div>
+              <h2 style="margin:0 0 4px;">效应量与网状对比数据表</h2>
+              <p id="ext-summary-line" class="muted" style="margin:0;">加载中...</p>
+            </div>
+            <div class="btn-row">
+              <button id="btn-open-median-conv" class="btn btn-sm btn-outline">🧮 中位数/IQR 转 Mean±SD</button>
+              <button id="btn-add-study-row" class="btn btn-sm btn-outline">+ 手动加一行</button>
+              <button id="btn-save-extraction" class="btn btn-sm btn-primary">💾 保存修改</button>
+            </div>
+          </div>
+          <div class="grid-2-tight" style="margin-bottom:12px;">
+            <div class="form-row" style="margin:0;">
+              <label>统计效应量指标 (Metric)</label>
+              <select id="stat-metric">
+                <option value="OR">OR (二分类比值比，如死亡/有效率)</option>
+                <option value="RR">RR (二分类相对危险度)</option>
+                <option value="RD">RD (风险差)</option>
+                <option value="MD">MD (连续变量均数差，同单位)</option>
+                <option value="SMD_HEDGES">SMD (标准化均数差 Hedges' g，跨量表)</option>
+                <option value="HR">HR (生存分析风险比)</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label>核心分析结局名称 (Outcome)</label>
+              <input id="stat-outcome" placeholder="例如：全因死亡率 / HbA1c 降幅" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr id="ext-thead"></tr></thead>
+              <tbody id="ext-tbody"></tbody>
+            </table>
+          </div>
+          <div class="cta-pair">
+            <button id="btn-ext-to-meta" type="button" class="cta-card-btn">
+              <strong>📊 保存并进入第 9 步：传统高级 Meta + 出图 →</strong>
+              <span>适用于两两对比（如 试验组 vs 对照组），生成森林图、漏斗图、亚组与敏感性图</span>
+            </button>
+            <button id="btn-ext-to-nma" type="button" class="cta-card-btn cta-green">
+              <strong>🕸️ 保存并进入第 10 步：网状 Meta (NMA) + 排序 →</strong>
+              <span>适用于 ≥3 种干预方案交叉比较，自动输出证据网络图、SUCRA 排名与 League Table</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: PAIRWISE META-ANALYSIS & PUBLICATION FIGURES -->
+      <section id="tab-meta" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>9. 传统高级 Meta 分析与发表级出图</h1>
+            <p>REML + Hartung-Knapp 随机效应合并、亚组/回归、逐一剔除与偏倚检验，一键生成 7 张期刊矢量高清图。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-run-meta" class="btn btn-primary">📊 运行传统 Meta + 全套发表图</button>
+            <a id="link-download-report" class="btn btn-success" target="_blank">导出完整 HTML 报告</a>
+          </div>
+        </header>
+
+        <details class="step-guide">
+          <summary><span>💡 小白三步操作：① 选好期刊配色风格 → ② 点右上「📊 运行传统 Meta + 全套发表图」 → ③ 查看下方“小白结果速读”与下载原图</span><span style="font-size:11.5px;color:#64748b;">展开详细说明 ▾</span></summary>
+          <div class="step-guide-body">运行前提：第 8 步提取表中至少有 2 行有效研究数据（需包含完整均值/标准差或事件数/样本量）。</div>
+        </details>
+
+        <div class="card">
+          <div class="grid-3" style="align-items:end;">
+            <div class="form-row" style="margin:0;"><label>期刊配色主题 (Matplotlib)</label>
+              <select id="stat-theme">
+                <option value="lancet">The Lancet (柳叶刀经典)</option>
+                <option value="nejm">NEJM (新英格兰风格)</option>
+                <option value="jama">JAMA (权威循证)</option>
+                <option value="classic">Classic Print (黑白印刷)</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin:0;"><label>Meta 回归协变量模式</label>
+              <select id="stat-mod-mode">
+                <option value="auto">自动（优先连续协变量，否则年份）</option>
+                <option value="year">按发表年份做 Meta 回归</option>
+              </select>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button id="btn-goto-step10" class="btn btn-sm btn-outline">前往第 10 步网状 Meta →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="meta-results-panel" class="hidden">
+          <div id="meta-read-aid" class="read-aid-box hidden"></div>
+          <div class="metrics-bar" id="meta-summary-metrics"></div>
+          <div id="meta-adv-badges" class="status-box" style="margin-bottom:16px;"></div>
+          <div class="card pub-fig-card" id="fig-card-forest"></div>
+          <div class="grid-2">
+            <div class="card pub-fig-card" id="fig-card-funnel"></div>
+            <div class="card pub-fig-card" id="fig-card-rob2"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card pub-fig-card" id="fig-card-sensitivity_loo"></div>
+            <div class="card pub-fig-card" id="fig-card-cumulative"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card pub-fig-card" id="fig-card-metareg"></div>
+            <div class="card pub-fig-card" id="fig-card-galbraith"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10: NETWORK META-ANALYSIS (NMA) & RANKING -->
+      <section id="tab-nma" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>10. 网状 Meta 分析 (NMA) 与排序图</h1>
+            <p>频率学派图论网状模型：自动处理多臂研究方差降权、不一致性检验、League Table 矩阵与 SUCRA/P-score 方案排名。</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-run-nma" class="btn btn-success">🕸️ 运行网状 Meta (NMA) + 排序图</button>
+            <a id="link-download-report-nma" class="btn btn-outline" target="_blank">导出完整 HTML 报告</a>
+          </div>
+        </header>
+
+        <details class="step-guide">
+          <summary><span>💡 小白三步操作：① 确认第 8 步填了 ≥3 种干预名称 → ② 设好对照基准与「结局越大小越好」 → ③ 点右上「🕸️ 运行网状 Meta」看排名</span><span style="font-size:11.5px;color:#64748b;">展开详细说明 ▾</span></summary>
+          <div class="step-guide-body">P-score 反映相对排名，不是成为最佳方案的概率；若全球一致性 p &lt; 0.05，请结合「节点劈裂法图」检查哪两类方案之间存在直接/间接证据差异。</div>
+        </details>
+
+        <div class="card">
+          <div class="grid-3" style="align-items:end;">
+            <div class="form-row" style="margin:0;"><label>基准对照干预组 (Reference, 可选)</label>
+              <input id="nma-ref-input" placeholder="如 Placebo / Usual Care（留空自动识别）" />
+            </div>
+            <div class="form-row" style="margin:0;"><label>结局优劣方向（决定 SUCRA 排名）</label>
+              <select id="nma-dir-select">
+                <option value="lower">结局越小越好 (如死亡率/不良事件 OR&lt;1)</option>
+                <option value="higher">结局越大越好 (如有效率/症状改善)</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin:0;"><label>期刊配色主题 (与第 9 步同步)</label>
+              <select id="nma-theme">
+                <option value="lancet">The Lancet (柳叶刀经典)</option>
+                <option value="nejm">NEJM (新英格兰风格)</option>
+                <option value="jama">JAMA (权威循证)</option>
+                <option value="classic">Classic Print (黑白印刷)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="nma-results-panel" class="hidden">
+          <div id="nma-read-aid" class="read-aid-box hidden"></div>
+          <div class="metrics-bar" id="nma-summary-metrics"></div>
+          <div class="card">
+            <h2>网状 Meta 干预措施 SUCRA / P-score 排序与交叉比较矩阵 (League Table)</h2>
+            <p id="nma-inconsistency-note" class="muted"></p>
+            <div class="table-wrap"><table class="nma-league-table" id="nma-league-table"></table></div>
+          </div>
+          <div class="grid-2">
+            <div class="card pub-fig-card" id="fig-card-nma_network"></div>
+            <div class="card pub-fig-card" id="fig-card-nma_forest"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card pub-fig-card" id="fig-card-nma_sucra"></div>
+            <div class="card pub-fig-card" id="fig-card-nma_heatmap"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card pub-fig-card" id="fig-card-nma_nodesplit"></div>
+            <div class="card pub-fig-card" id="fig-card-nma_funnel"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- NEW PROJECT MODAL -->
+  <div id="modal-new-project" class="modal hidden">
+    <div class="modal-box">
+      <h2>新建 Meta 分析课题</h2>
+      <div class="form-row"><label>课题英文 ID (字母/数字/连字符)</label><input id="new-proj-id" placeholder="sglt2_ckd_2026" /></div>
+      <div class="form-row"><label>课题中文/英文标题</label><input id="new-proj-title" placeholder="SGLT2抑制剂治疗慢性肾病疗效与安全性Meta分析" /></div>
+      <div class="form-row"><label>临床研究问题（可选，用于 AI 生成 PICOS）</label><textarea id="new-proj-q" rows="3"></textarea></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="btn-cancel-modal" class="btn btn-outline">取消</button>
+        <button id="btn-confirm-modal" class="btn btn-primary">创建课题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE PROJECTS MODAL -->
+  <div id="modal-manage-projects" class="modal hidden">
+    <div class="modal-box">
+      <div class="head-inline">
+        <h2 style="margin:0;">研究课题管理（切换 / 重命名 / 删除）</h2>
+        <button id="btn-close-manage" class="btn btn-sm btn-outline">关闭</button>
+      </div>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead><tr><th>课题 ID & 名称</th><th>文献进展（原始 / 唯一 / 纳入 / 提取）</th><th>操作</th></tr></thead>
+          <tbody id="manage-projects-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLTEXT / QUOTE PREVIEW MODAL -->
+  <div id="modal-fulltext-preview" class="modal hidden">
+    <div class="modal-box" style="width:min(820px,95vw);">
+      <div class="head-inline">
+        <h2 id="ft-preview-title" style="margin:0;">全文 / 原文引用核对</h2>
+        <button id="btn-close-ft-preview" class="btn btn-sm btn-outline">关闭</button>
+      </div>
+      <div id="ft-preview-meta" class="muted" style="margin:8px 0;"></div>
+      <div id="ft-preview-quotes" class="status-box hidden" style="margin-bottom:10px;"></div>
+      <pre id="ft-preview-text" style="white-space:pre-wrap;word-break:break-word;max-height:52vh;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;font-size:12.5px;line-height:1.6;"></pre>
+    </div>
+  </div>
+
+  <!-- MEDIAN / IQR TO MEAN / SD MODAL -->
+  <div id="modal-median-conv" class="modal hidden">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="head-inline">
+        <h2 style="margin:0;">🧮 中位数 / 四分位距转 Mean ± SD (Wan 2014)</h2>
+        <button id="btn-close-median-conv" class="btn btn-sm btn-outline">关闭</button>
+      </div>
+      <p class="muted">论文仅报告 Median (IQR / Min-Max) 时，按 Wan et al. (BMC Med Res Methodol 2014) 公式精确换算为 Mean ± SD。</p>
+      <div class="grid-2-tight">
+        <div class="form-row"><label>样本量 n (必填)</label><input id="mc-n" type="number" placeholder="60" /></div>
+        <div class="form-row"><label>中位数 Median (必填)</label><input id="mc-med" type="number" step="any" placeholder="12.5" /></div>
+        <div class="form-row"><label>下四分位 Q1 (可选)</label><input id="mc-q1" type="number" step="any" placeholder="9.2" /></div>
+        <div class="form-row"><label>上四分位 Q3 (可选)</label><input id="mc-q3" type="number" step="any" placeholder="16.4" /></div>
+        <div class="form-row"><label>最小值 Min (可选)</label><input id="mc-min" type="number" step="any" placeholder="5.0" /></div>
+        <div class="form-row"><label>最大值 Max (可选)</label><input id="mc-max" type="number" step="any" placeholder="24.0" /></div>
+      </div>
+      <div id="mc-result" class="status-box hidden" style="margin:10px 0;"></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="btn-calc-median-conv" class="btn btn-primary">计算 Mean ± SD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH LOGIN MODAL -->
+  <div id="modal-auth" class="modal hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <h2>🔐 远程访问口令认证</h2>
+      <p class="muted" style="margin-bottom:12px;">当前 MedAevora Evidence 运行在受保护的远程模式，请输入部署口令后继续访问您的课题与检索工作台。</p>
+      <div class="form-row">
+        <label>访问口令 (Access Token)</label>
+        <input id="auth-token-input" type="password" placeholder="粘贴访问口令并回车" autocomplete="current-password" />
+      </div>
+      <div id="auth-login-err" class="muted" style="color:#b91c1c;min-height:18px;margin-bottom:8px;"></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="btn-auth-login" class="btn btn-primary">验证并进入工作台</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/studio/i18n.js?v=global-1"></script>
+  <script src="/static/app.js?v=global-1"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Optional offline NBIB parser cross-check only; not required for native search.
+biopython==1.86

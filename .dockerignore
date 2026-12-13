@@ -1,0 +1,14 @@
+# Allow only files explicitly needed by the Dockerfile.
+**
+!Dockerfile
+!requirements.txt
+!medaevora_evidence/
+!medaevora_evidence/**
+!metasearch/
+!medaevora_evidence/**
+!scripts/
+!scripts/docker-entrypoint.sh
+medaevora_evidence/**/__pycache__/
+medaevora_evidence/**/*.pyc
+metasearch/**/__pycache__/
+metasearch/**/*.pyc

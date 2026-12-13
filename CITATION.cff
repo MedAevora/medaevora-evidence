@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Cite the tested source revision and record the analysis route and model in your methods."
+type: software
+title: "MedAevora Evidence"
+authors:
+  - family-names: Li
+    given-names: Bin
+  - name: "MetaSearch Studio contributors"
+repository-code: "https://github.com/MedAevora/medaevora-evidence"
+abstract: "A local workbench for evidence retrieval, study review, and meta-analysis."
+keywords:
+  - systematic review
+  - meta-analysis
+  - evidence synthesis

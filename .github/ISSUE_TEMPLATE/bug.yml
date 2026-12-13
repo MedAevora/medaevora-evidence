@@ -1,0 +1,18 @@
+name: Bug report
+description: Report a reproducible workbench or CLI problem
+title: "[Bug] "
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Include the version, environment, analysis route, command and sanitized steps.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed result
+      description: Use synthetic examples. Send security issues privately. Exclude credentials and study workspaces.
+    validations:
+      required: true

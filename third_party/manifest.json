@@ -1,0 +1,111 @@
+{
+  "items": [
+    {
+      "name": "Biopython",
+      "repository": "https://github.com/biopython/biopython",
+      "version": "1.86",
+      "source_commit": null,
+      "integration": "optional installed package, local Bio.Medline.parse comparator",
+      "state": "VERSION_PINNED_LOCAL_PACKAGE_TESTED",
+      "license_files": [
+        {
+          "path": "third_party/biopython-LICENSE",
+          "sha256": "d4bbb0c4e5345e6f2508c3b93fb247fcb2db95783fb8a584c23cd88e3c03df6c"
+        },
+        {
+          "path": "third_party/biopython-LICENSE.rst",
+          "sha256": "d4bbb0c4e5345e6f2508c3b93fb247fcb2db95783fb8a584c23cd88e3c03df6c"
+        }
+      ]
+    },
+    {
+      "name": "Polyglot",
+      "repository": "https://github.com/IEBH/sra-polyglot",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "search-query",
+      "repository": "https://github.com/CoLRev-Environment/search-query",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "pybliometrics",
+      "repository": "https://github.com/pybliometrics-dev/pybliometrics",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "Clarivate samples",
+      "repository": "https://github.com/clarivate/wos_api_usecases",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "Zotero Translators",
+      "repository": "https://github.com/zotero/translators",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "Zotero Translation Server",
+      "repository": "https://github.com/zotero/translation-server",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "Metapub",
+      "repository": "https://github.com/metapub/metapub",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "ZotFetch",
+      "repository": "https://github.com/fdossi/zotfetch",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "OpenAlex PDF Finder",
+      "repository": "https://github.com/Littview/zotero-openalex-pdf",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "ASySD",
+      "repository": "https://github.com/camaradesuk/ASySD",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    },
+    {
+      "name": "BibDedupe",
+      "repository": "https://github.com/CoLRev-Environment/bib-dedupe",
+      "version": null,
+      "source_commit": null,
+      "state": "CANDIDATE_NOT_FETCHED_NOT_INSTALLED",
+      "reason": "GitHub DNS unavailable in build environment; verify license and pin before use"
+    }
+  ],
+  "note": "No third-party source vendored. Biopython package version pinned, wheel hash and upstream commit not yet independently verified."
+}

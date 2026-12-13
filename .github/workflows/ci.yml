@@ -1,0 +1,100 @@
+name: Candidate checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: macos-latest, python: "3.12"}
+          - {os: windows-latest, python: "3.12"}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies on the minimum Python version
+        if: matrix.python == '3.10'
+        run: python -m pip install -r requirements-dev.txt
+      - name: Install locked dependencies
+        if: matrix.python == '3.12'
+        run: python -m pip install --require-hashes -r requirements-lock.txt
+      - name: Install quality tools
+        run: |
+          python -m pip install coverage==7.13.4 ruff==0.15.12 mypy==1.19.1
+          python -m pip check
+      - name: Candidate and localization checks
+        run: |
+          python scripts/readiness.py verify
+          python scripts/check_i18n.py
+          python scripts/check_docs.py
+          python scripts/check_english.py
+          python -m compileall -q medaevora_evidence metasearch
+          node --check medaevora_evidence/v10/static/i18n.js
+          node --check medaevora_evidence/v10/static/studio.js
+          node --check medaevora_evidence/v9/static/app.js
+          ruff check --select E9,F63,F7,F82 medaevora_evidence metasearch scripts
+          ruff format --check medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py metasearch scripts/build_candidate.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/readiness.py scripts/smoke_i18n.py tests/test_global_readiness.py
+          mypy --strict medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py
+      - name: Studio tests and coverage
+        run: |
+          python -m coverage run --source=medaevora_evidence -m unittest discover -s tests -p 'test_v*_studio.py'
+          python -m unittest discover -s tests -p test_global_readiness.py
+          python -m coverage xml
+          python -m coverage report
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: coverage-${{ matrix.os }}-${{ matrix.python }}
+          path: coverage.xml
+      - name: Locale browser smoke
+        if: matrix.python == '3.12' && runner.os == 'Linux'
+        run: |
+          python -m playwright install --with-deps chromium
+          python scripts/smoke_i18n.py
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065b
+        with:
+          python-version: "3.12"
+      - name: Dependency advisory scan and license inventory
+        run: |
+          python -m venv .readiness/runtime
+          .readiness/runtime/bin/python -m pip install --require-hashes -r requirements-lock.txt
+          .readiness/runtime/bin/python scripts/readiness.py sbom
+          .readiness/runtime/bin/python scripts/readiness.py licenses
+          python -m pip install pip-audit==2.10.1 bandit==1.9.4
+          bandit -r medaevora_evidence -lll -iii -f json -o .readiness/bandit.json
+          DEPENDENCY_PATH=$(.readiness/runtime/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+          pip-audit --path "$DEPENDENCY_PATH" --format json --output .readiness/pip-audit.json
+      - name: Upload supply-chain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dependency-evidence
+          path: |
+            .readiness/sbom.cdx.json
+            .readiness/license-check.json
+            .readiness/pip-audit.json
+            .readiness/bandit.json
+          include-hidden-files: true

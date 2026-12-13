@@ -1,0 +1,26 @@
+services:
+  evidence:
+    image: ghcr.io/medaevora/medaevora-evidence:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WITH_R: ${MEDAEVORA_EVIDENCE_WITH_R:-${METASEARCH_WITH_R:-0}}
+        HTTP_PROXY: ${DOCKER_BUILD_PROXY:-}
+        HTTPS_PROXY: ${DOCKER_BUILD_PROXY:-}
+    restart: unless-stopped
+    shm_size: "2gb"
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      MEDAEVORA_EVIDENCE_ACCESS_TOKEN: ${MEDAEVORA_EVIDENCE_ACCESS_TOKEN:-${METASEARCH_ACCESS_TOKEN:?Set a unique access token in .env before starting Compose}}
+      MEDAEVORA_EVIDENCE_ALLOW_REMOTE: "1"
+      MEDAEVORA_EVIDENCE_HOST: 0.0.0.0
+      MEDAEVORA_EVIDENCE_PORT: "8765"
+      MEDAEVORA_EVIDENCE_NO_BROWSER: "1"
+      MEDAEVORA_EVIDENCE_DOCKER: "1"
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./data/metasearch:/root/.metasearch
+      - ./data/projects:/root/MetaSearchProjects

@@ -1,0 +1,5 @@
+# Confirm that this owner handle has write access before enabling required code-owner review.
+* @Dr-RockyBill
+/medaevora_evidence/v10/statistics/ @Dr-RockyBill
+/LICENSE @Dr-RockyBill
+/.github/ @Dr-RockyBill
