@@ -1,2 +1,2 @@
 # Optional v1 SDK, separate from core (v2 renamed FastMCP).
-mcp>=1.12,<2
+mcp>=2.3.0,<3
