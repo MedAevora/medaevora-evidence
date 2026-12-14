@@ -13,10 +13,12 @@ LABEL org.opencontainers.image.title="MedAevora Evidence" \
 WORKDIR /app
 
 ARG USE_ALIYUN_MIRRORS=0
-RUN if [ "$USE_ALIYUN_MIRRORS" = 1 ]; then \
-    sed -i 's|http://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g; s|http://archive.ubuntu.com/ubuntu|https://mirrors.aliyun.com/ubuntu|g' /etc/apt/sources.list.d/*.sources; \
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/*.sources && \
+    if [ "$USE_ALIYUN_MIRRORS" = 1 ]; then \
+        sed -i 's|https://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g; s|https://archive.ubuntu.com/ubuntu|https://mirrors.aliyun.com/ubuntu|g' /etc/apt/sources.list.d/*.sources; \
     fi && \
-    apt-get update && apt-get install -y --no-install-recommends \
+    apt-get -o Acquire::Retries=3 update && \
+    apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
     ca-certificates \
     curl \
     xvfb \
