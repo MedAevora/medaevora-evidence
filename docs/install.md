@@ -5,7 +5,7 @@ Python 3.12 is the reference environment. Clone or extract the approved source i
 ```sh
 uv venv --python 3.12 .venv
 uv pip sync --python .venv/bin/python --require-hashes requirements-lock.txt
-.venv/bin/python -m pip install --no-deps .
+uv pip install --python .venv/bin/python --no-deps .
 .venv/bin/medaevora-evidence studio serve --host 127.0.0.1 --no-browser
 ```
 

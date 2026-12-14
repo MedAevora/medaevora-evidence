@@ -22,7 +22,7 @@ def deterministic_sdist(path):
     temp = path.with_suffix(".tmp")
     with tarfile.open(path, "r:gz") as original, temp.open("wb") as stream:
         with gzip.GzipFile(
-            fileobj=stream, filename="", mtime=SOURCE_DATE_EPOCH
+            fileobj=stream, filename="", mode="wb", mtime=SOURCE_DATE_EPOCH
         ) as gzip_stream:
             with tarfile.open(
                 fileobj=gzip_stream, mode="w", format=tarfile.PAX_FORMAT
