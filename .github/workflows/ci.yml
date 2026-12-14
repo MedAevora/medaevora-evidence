@@ -80,6 +80,7 @@ jobs:
       - name: Dependency advisory scan and license inventory
         run: |
           python -m venv .readiness/runtime
+          .readiness/runtime/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements-ci-bootstrap.txt
           .readiness/runtime/bin/python -m pip install --require-hashes -r requirements-lock.txt
           .readiness/runtime/bin/python scripts/readiness.py sbom
           .readiness/runtime/bin/python scripts/readiness.py licenses
@@ -98,3 +99,17 @@ jobs:
             .readiness/pip-audit.json
             .readiness/bandit.json
           include-hidden-files: true
+
+  required:
+    name: Candidate checks passed
+    if: ${{ always() }}
+    needs: [test, security]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all test and security jobs to pass
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
+        run: |
+          test "$TEST_RESULT" = success
+          test "$SECURITY_RESULT" = success

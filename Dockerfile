@@ -12,8 +12,13 @@ LABEL org.opencontainers.image.title="MedAevora Evidence" \
 
 WORKDIR /app
 
-RUN sed -i 's|http://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g; s|http://archive.ubuntu.com/ubuntu|https://mirrors.aliyun.com/ubuntu|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true && \
-    apt-get update && apt-get install -y --no-install-recommends \
+ARG USE_ALIYUN_MIRRORS=0
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/*.sources && \
+    if [ "$USE_ALIYUN_MIRRORS" = 1 ]; then \
+        sed -i 's|https://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g; s|https://archive.ubuntu.com/ubuntu|https://mirrors.aliyun.com/ubuntu|g' /etc/apt/sources.list.d/*.sources; \
+    fi && \
+    apt-get -o Acquire::Retries=3 update && \
+    apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
     ca-certificates \
     curl \
     xvfb \
@@ -26,7 +31,10 @@ RUN sed -i 's|http://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ub
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir --ignore-installed -i https://mirrors.aliyun.com/pypi/simple/ \
+RUN if [ "$USE_ALIYUN_MIRRORS" = 1 ]; then \
+    export PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/; \
+    fi && \
+    python3 -m pip install --no-cache-dir --ignore-installed \
     -r /app/requirements.txt "playwright==1.58.0" "websockets>=12,<16" && \
     python3 -c "from pathlib import Path; from playwright.sync_api import sync_playwright; pw = sync_playwright().start(); p = Path(pw.chromium.executable_path); print('Chromium:', p); assert p.is_file(); pw.stop()"
 
