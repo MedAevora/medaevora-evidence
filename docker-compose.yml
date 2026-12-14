@@ -7,6 +7,7 @@ services:
       dockerfile: Dockerfile
       args:
         WITH_R: ${MEDAEVORA_EVIDENCE_WITH_R:-${METASEARCH_WITH_R:-0}}
+        USE_ALIYUN_MIRRORS: ${MEDAEVORA_EVIDENCE_USE_ALIYUN_MIRRORS:-0}
         HTTP_PROXY: ${DOCKER_BUILD_PROXY:-}
         HTTPS_PROXY: ${DOCKER_BUILD_PROXY:-}
     restart: unless-stopped
