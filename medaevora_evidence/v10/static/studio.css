@@ -224,6 +224,24 @@ button:disabled {
   outline-color: #7dd3fc;
   outline-offset: -2px;
 }
+.sidebar details {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  color: var(--sidebar-text);
+  padding: 8px 10px;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.sidebar details summary {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.sidebar details p {
+  color: #cbd5e1;
+  margin-top: 6px;
+  line-height: 1.45;
+}
 main {
   min-width: 0;
   width: 100%;
@@ -621,12 +639,29 @@ td {
 }
 .metrics {
   display: flex;
-  gap: 30px;
   flex-wrap: wrap;
-  margin: 12px 0;
+  gap: 10px;
+  margin: 14px 0;
 }
 .metrics div {
-  min-width: 95px;
+  flex: 1 1 auto;
+  min-width: 96px;
+  padding: 10px 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: var(--paper);
+}
+.metrics small {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.metrics .value {
+  font-size: 18px;
+  margin-top: 3px;
+  color: var(--text);
+  white-space: nowrap;
 }
 .stepfoot {
   display: flex;

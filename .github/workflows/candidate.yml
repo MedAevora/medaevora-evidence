@@ -24,7 +24,7 @@ jobs:
       - name: Check installed wheel outside source tree
         run: |
           python -m venv "$RUNNER_TEMP/evidence"
-          "$RUNNER_TEMP/evidence/bin/pip" install --require-hashes -r requirements-lock.txt
+          "$RUNNER_TEMP/evidence/bin/pip" install --require-hashes -r requirements/lock.txt
           "$RUNNER_TEMP/evidence/bin/pip" install --no-deps dist/*.whl
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/evidence/bin/medaevora-evidence" --version

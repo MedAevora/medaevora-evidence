@@ -88,6 +88,8 @@ def scenario_points(result):
 
 
 ZH_FIGURE_TEXT = {
+    "Study": "研究",
+    "Weight": "权重",
     "Pooled": "合并效应",
     "95% prediction interval": "95% 预测区间",
     "Estimate  [95% CI]": "估计值 [95% 置信区间]",
@@ -134,6 +136,7 @@ def forest(
     relative=True,
     prediction=None,
     locale="en-US",
+    full_bleed=True,
 ):
     def number(v):
         if v and round(v, dec) == 0:
@@ -141,8 +144,24 @@ def forest(
         return f"{v:.{dec}f}"
 
     values = list(points)
+    has_weights = any(item.get("weight") is not None for item in values)
+    pos = ax.get_position()
+    if full_bleed:
+        band_left = (0.025 - pos.x0) / pos.width
+        band_right = (0.975 - pos.x0) / pos.width
+        est_x = 1.0 + 0.022 / pos.width
+        weight_x = (0.962 - pos.x0) / pos.width
+    else:
+        band_left = -0.36
+        band_right = 1.48 if has_weights else 1.38
+        est_x = 1.04
+        weight_x = 1.44
+
     if pooled:
         values.append(dict(pooled, label=text_label("Pooled", locale)))
+
+    # Validate bounds before computing shared plot extents.
+    validated = []
     for i, item in enumerate(values):
         x, l, h = [item[k] for k in ("estimate", "lo", "hi")]
         if (
@@ -151,50 +170,155 @@ def forest(
             or (ratio and l <= 0)
         ):
             raise ValueError("区间校验失败")
-        is_primary = item.get("primary") or (pooled and i == len(points))
+        validated.append((i, item, x, l, h))
+
+    total_rows = len(values) + (1 if prediction else 0)
+    ax.set_yticks(range(total_rows))
+    for i, item in enumerate(values):
+        is_pooled = bool(pooled and i == len(points))
+        if is_pooled:
+            ax.plot(
+                [band_left, band_right],
+                [i - 0.52, i - 0.52],
+                color="#94a3b8",
+                lw=0.85,
+                transform=ax.get_yaxis_transform(),
+                clip_on=False,
+                zorder=1,
+            )
+            ax.axhspan(
+                i - 0.48,
+                i + (0.48 if not prediction else 1.48),
+                xmin=band_left,
+                xmax=band_right,
+                color="#f1f5f9",
+                zorder=0,
+                clip_on=False,
+            )
+        elif i % 2 == 1:
+            ax.axhspan(
+                i - 0.48,
+                i + 0.48,
+                xmin=band_left,
+                xmax=band_right,
+                color="#f8fafc",
+                zorder=0,
+                clip_on=False,
+            )
+
+    if pooled and math.isfinite(pooled["estimate"]):
+        ax.axvline(
+            pooled["estimate"],
+            ls=":",
+            color=accent,
+            lw=1.0,
+            alpha=0.55,
+            zorder=1,
+        )
+    if relative:
+        ax.axvline(1 if ratio else 0, ls="--", color="#64748b", lw=1.0, zorder=1)
+
+    for i, item, x, l, h in validated:
+        is_pooled = bool(pooled and i == len(points))
+        is_primary = bool(item.get("primary") or is_pooled)
         if is_primary:
             ax.add_patch(
-                Polygon([(l, i), (x, i - 0.30), (h, i), (x, i + 0.30)], color=accent)
+                Polygon(
+                    [(l, i), (x, i - 0.32), (h, i), (x, i + 0.32)],
+                    facecolor=accent,
+                    edgecolor=accent,
+                    lw=0.9,
+                    zorder=4,
+                )
             )
         else:
-            ax.plot([l, h], [i, i], lw=1, color=primary)
+            ax.plot(
+                [l, h],
+                [i, i],
+                lw=1.45,
+                color=primary,
+                solid_capstyle="round",
+                zorder=3,
+            )
+            size = 28 + min(item.get("weight", 4) * 5.0, 155)
             ax.scatter(
-                [x], [i], s=16 + item.get("weight", 0) * 1.6, marker="s", color=primary
+                [x],
+                [i],
+                s=size,
+                marker="s",
+                facecolor=primary,
+                edgecolor="#ffffff",
+                linewidths=0.8,
+                zorder=4,
             )
         ax.text(
-            1.04,
+            est_x,
             i,
             f"{number(x)}  [{number(l)}, {number(h)}]",
             ha="left",
             va="center",
             transform=ax.get_yaxis_transform(),
             weight="bold" if is_primary else "normal",
+            color="#0f172a" if is_primary else "#1e293b",
         )
+        if has_weights:
+            w_val = 100.0 if is_pooled else item.get("weight")
+            if w_val is not None and math.isfinite(w_val):
+                ax.text(
+                    weight_x,
+                    i,
+                    f"{w_val:.1f}%",
+                    ha="right",
+                    va="center",
+                    transform=ax.get_yaxis_transform(),
+                    weight="bold" if is_primary else "normal",
+                    color="#0f172a" if is_primary else "#475569",
+                )
+
     labels = [v["label"] for v in values]
     if prediction:
         l, h = prediction
         if not all(math.isfinite(v) for v in prediction) or l > h or (ratio and l <= 0):
             raise ValueError("预测区间校验失败")
         i = len(labels)
-        ax.plot([l, h], [i, i], lw=1.4, color=accent, linestyle="--", marker="|")
+        ax.plot(
+            [l, h],
+            [i, i],
+            lw=1.5,
+            color=accent,
+            linestyle=(0, (3.2, 2.0)),
+            marker="|",
+            markersize=7,
+            zorder=3,
+        )
         ax.text(
-            1.04,
+            est_x,
             i,
             f"[{number(l)}, {number(h)}]",
             ha="left",
             va="center",
             transform=ax.get_yaxis_transform(),
+            color="#334155",
         )
         labels.append(text_label("95% prediction interval", locale))
+
     if ratio:
         ax.set_xscale("log")
-    if relative:
-        ax.axvline(1 if ratio else 0, ls="--", color="#8d9aa6", lw=0.9, zorder=-1)
     ax.set_yticks(range(len(labels)), labels)
-    ax.set_ylim(len(labels) - 0.25, -0.85)
-    ax.tick_params(axis="y", length=0, pad=8)
-    ax.set_xlabel(title)
-    ax.margins(x=0.08)
+    for idx, tick in enumerate(ax.get_yticklabels()):
+        is_pooled_tick = bool(pooled and idx == len(points))
+        tick.set_fontweight("bold" if is_pooled_tick else "normal")
+        tick.set_color("#0f172a" if is_pooled_tick else "#334155")
+    ax.set_ylim(total_rows - 0.35, -0.78)
+    ax.tick_params(axis="y", length=0, pad=10)
+    ax.tick_params(axis="x", colors="#475569", length=3.5, width=0.8)
+    axis_label = (
+        f"{title}  (log scale)"
+        if ratio and locale != "zh-CN"
+        else (f"{title}（对数尺度）" if ratio else title)
+    )
+    ax.set_xlabel(axis_label, labelpad=7, color="#334155", weight="bold")
+    ax.margins(x=0.10)
     if ratio:
         lower, upper = ax.get_xlim()
         span = math.log10(upper) - math.log10(lower)
@@ -208,14 +332,51 @@ def forest(
         ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.3g}"))
         ax.xaxis.set_minor_formatter(NullFormatter())
     ax.spines[["left", "right", "top"]].set_visible(False)
+    ax.spines["bottom"].set_color("#94a3b8")
+    ax.spines["bottom"].set_linewidth(0.85)
+
+    # Column header rule and aligned labels.
+    header_y = 1.035
+    ax.plot(
+        [band_left, band_right],
+        [1.005, 1.005],
+        color="#334155",
+        lw=0.95,
+        transform=ax.transAxes,
+        clip_on=False,
+    )
     ax.text(
-        1.04,
-        1.015,
-        text_label("Estimate  [95% CI]", locale),
+        band_left + 0.015 if full_bleed else -0.02,
+        header_y,
+        text_label("Study", locale),
+        ha="left" if full_bleed else "right",
+        va="bottom",
         transform=ax.transAxes,
         weight="bold",
+        color="#0f172a",
     )
-    ax.grid(axis="x", color="#e2e8ee", lw=0.5)
+    ax.text(
+        est_x,
+        header_y,
+        text_label("Estimate  [95% CI]", locale),
+        ha="left",
+        va="bottom",
+        transform=ax.transAxes,
+        weight="bold",
+        color="#0f172a",
+    )
+    if has_weights:
+        ax.text(
+            weight_x,
+            header_y,
+            text_label("Weight", locale),
+            ha="right",
+            va="bottom",
+            transform=ax.transAxes,
+            weight="bold",
+            color="#0f172a",
+        )
+    ax.grid(axis="x", color="#e2e8f0", lw=0.6, zorder=0)
 
 
 def make(r, kind, opt):
@@ -237,10 +398,13 @@ def make(r, kind, opt):
         raise ValueError("宽度须为 80–330 mm")
     title = opt.get("title") or s.get("outcome") or m
     h = (
-        max(3.5, 1.85 + 0.28 * (len(points) + 1))
+        max(3.8, 2.05 + 0.34 * (len(points) + 1))
         if kind in ("forest", "paired", "sensitivity", "subgroups", "split")
         else max(4, width * 0.75)
     )
+    is_single_forest = kind in ("forest", "sensitivity", "subgroups", "scenarios", "split")
+    if is_single_forest:
+        width = max(width, 9.2)
     if kind == "paired":
         width = max(width, 10)
     if kind == "flow":
@@ -252,23 +416,32 @@ def make(r, kind, opt):
         h = max(4, 2 + len(r["appraisal"]) * 0.31)
         title = opt.get("title") or s["tool"]
     if kind == "split":
-        h = max(4, 2 + len(r["splits"]) * 0.56)
+        h = max(4, 2.1 + len(r["splits"]) * 0.62)
     if kind == "forest" and r.get("prediction_HK"):
-        h += 0.28
+        h += 0.34
     if kind == "scenarios":
         comparison_points = scenario_points(r)
-        h = max(3.5, 2 + 0.35 * len(comparison_points))
+        h = max(3.8, 2.15 + 0.38 * len(comparison_points))
         title = opt.get("title") or f"{title} · {tr('Sensitivity analyses')}"
-    fig = Figure(figsize=(width, h), layout="constrained", facecolor="white")
-    fig.suptitle(title, weight="bold", fontsize=12)
+    fig = Figure(
+        figsize=(width, h),
+        layout=None if is_single_forest else "constrained",
+        facecolor="white",
+    )
+    fig.suptitle(title, weight="bold", fontsize=12.5, color="#0f172a", y=0.965 if is_single_forest else 0.98)
     if kind in ("flow", "appraisal") and opt.get("caption"):
-        fig.supxlabel(opt["caption"], fontsize=8)
+        fig.supxlabel(opt["caption"], fontsize=8, color="#475569")
     if kind == "flow":
         flow_figure(fig, r, locale)
         return fig
     if kind == "appraisal":
         appraisal_figure(fig, r, locale)
         return fig
+    heterogeneity = ""
+    if kind == "forest" and r.get("i2") is not None:
+        heterogeneity = f"I² = {r['i2']:.1f}%"
+        if r.get("tau2") is not None:
+            heterogeneity += f"  ·  τ² = {r['tau2']:.3f}"
     fig.supxlabel(
         "  ·  ".join(
             x
@@ -277,11 +450,13 @@ def make(r, kind, opt):
                 s["unit"],
                 r["method"],
                 f"k = {r['k']}",
+                heterogeneity,
                 opt.get("caption"),
             ]
             if x
         ),
         fontsize=8,
+        color="#475569",
     )
     ratio = m in RATIO
     if kind == "paired":
@@ -299,10 +474,20 @@ def make(r, kind, opt):
                 dec,
                 False,
                 locale=locale,
+                full_bleed=False,
             )
             ax.set_xlim(0, 1.01)
         return fig
-    ax = fig.subplots()
+    if is_single_forest:
+        show_weights = kind in ("forest",) and any(
+            item.get("weight") is not None for item in points
+        )
+        max_label = max((len(str(p.get("label", ""))) for p in points), default=12)
+        left_margin = min(0.32, max(0.18, 0.08 + max_label * 0.0085))
+        right_margin = 0.675 if show_weights else 0.74
+        ax = fig.add_axes([left_margin, 0.16, right_margin - left_margin, 0.68])
+    else:
+        ax = fig.subplots()
     if kind == "scenarios":
         forest(
             ax,
