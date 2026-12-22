@@ -278,11 +278,13 @@ async function home() {
                 '</strong><span class="tag">' +
                 E(T(routes[q.route].title)) +
                 "</span><small>" +
-                q.reports +
-                " 篇报告 · " +
-                q.tasks +
-                " 个结局 · " +
-                E(q.updated.slice(0, 10)) +
+                E(
+                  T("{reports} 篇报告 · {tasks} 个结局 · {date}", {
+                    reports: studioLocale.number(q.reports),
+                    tasks: studioLocale.number(q.tasks),
+                    date: q.updated.slice(0, 10),
+                  }),
+                ) +
                 "</small>",
               "listitem",
               q.id,
@@ -422,11 +424,12 @@ const pageReports = (n) => reportsFor(n).slice(page * 30, page * 30 + 30);
 const pager = (length) =>
   actions(
     btn("page", "上一页", "", -1, page <= 0),
-    "<span>第 " +
-      (page + 1) +
-      " / " +
-      Math.max(1, Math.ceil(length / 30)) +
-      " 页</span>",
+    "<span>" +
+      E(T("第 {page} / {total} 页", {
+        page: studioLocale.number(page + 1),
+        total: studioLocale.number(Math.max(1, Math.ceil(length / 30))),
+      })) +
+      "</span>",
     btn("page", "下一页", "", 1, (page + 1) * 30 >= length),
   );
 
@@ -458,11 +461,12 @@ function dedupPanel() {
     ) +
     (scan
       ? note(
-          "本次检查 " +
-            scan.pairs +
-            " 对候选。" +
+          T("本次检查 {count} 对候选。", { count: studioLocale.number(scan.pairs) }) +
             (scan.remaining
-              ? "还有 " + scan.remaining + " 对候选未送审，确认本批后可再检查。"
+              ? " " +
+                T("还有 {count} 对候选未送审，确认本批后可再检查。", {
+                  count: studioLocale.number(scan.remaining),
+                })
               : ""),
         )
       : "") +
@@ -579,14 +583,12 @@ function screenTools() {
     ) +
     (latest
       ? note(
-          "第 " +
-            latest.number +
-            " 轮 · 纳入建议 " +
-            count.filter((r) => r.ai_screen.decision === "include").length +
-            " · 排除建议 " +
-            count.filter((r) => r.ai_screen.decision === "exclude").length +
-            " · 需复核 " +
-            count.filter((r) => r.ai_screen.decision === "uncertain").length,
+          T("第 {round} 轮 · 纳入建议 {include} · 排除建议 {exclude} · 需复核 {review}", {
+            round: studioLocale.number(latest.number),
+            include: studioLocale.number(count.filter((r) => r.ai_screen.decision === "include").length),
+            exclude: studioLocale.number(count.filter((r) => r.ai_screen.decision === "exclude").length),
+            review: studioLocale.number(count.filter((r) => r.ai_screen.decision === "uncertain").length),
+          }),
         )
       : "") +
     (rounds.length
@@ -693,8 +695,14 @@ function records(n) {
     (full ? fulltextTools() : screenTools()) +
     note(
       full
-        ? "初筛纳入 " + c.sought + " 篇，已获得全文 " + c.retrieved + " 篇。"
-        : "已保存初筛决定 " + c.screened + " / " + c.unique + " 篇。",
+        ? T("初筛纳入 {sought} 篇，已获得全文 {retrieved} 篇。", {
+            sought: studioLocale.number(c.sought),
+            retrieved: studioLocale.number(c.retrieved),
+          })
+        : T("已保存初筛决定 {screened} / {unique} 篇。", {
+            screened: studioLocale.number(c.screened),
+            unique: studioLocale.number(c.unique),
+          }),
     ) +
     (full && p.strict
       ? note("选择全文决定并保存后，可登记两位研究者的独立意见和仲裁依据。")
@@ -746,7 +754,9 @@ function records(n) {
                 "<p>" +
                 E(
                   r.files.length
-                    ? "已关联 " + r.files.length + " 份全文或附件"
+                    ? T("已关联 {count} 份全文或附件", {
+                        count: studioLocale.number(r.files.length),
+                      })
                     : r.oa === "NOT_FOUND_OA"
                       ? T("未找到开放全文，可手动查找")
                       : r.oa === "ERROR"
@@ -855,10 +865,10 @@ function candidateView(t) {
         (" · " + E(T(c.matched ? "原文已定位" : "定位失败，请手工核对"))) +
         "</summary>" +
         note(
-          "第 " +
-            (c.page || T("未知")) +
-            (c.file.endsWith(".xml") ? " 个 XML 证据段 · " : " 页 · ") +
-            (c.row.quote || "缺少原文引文"),
+          T(c.file.endsWith(".xml") ? "第 {loc} 个 XML 证据段 · {quote}" : "第 {loc} 页 · {quote}", {
+            loc: c.page || T("未知"),
+            quote: c.row.quote || T("缺少原文引文"),
+          }),
           c.matched ? "notice" : "warn",
         ) +
         json(c.row) +
@@ -930,9 +940,9 @@ function extractionControls(t) {
             return [
               reportTitle(r),
               count
-                ? "候选 " + count + " 行，待核验"
+                ? E(T("候选 {count} 行，待核验", { count: studioLocale.number(count) }))
                 : accepted
-                  ? "已采纳 " + accepted + " 行"
+                  ? E(T("已采纳 {count} 行", { count: studioLocale.number(accepted) }))
                   : r.processed?.[t.id]
                     ? T("已阅读，暂无符合结局的候选")
                     : T("待提取"),
@@ -1096,12 +1106,14 @@ function scenarioResults(r) {
           note(registrationLabel(s.registered) + " · " + s.reason) +
           "<p>" +
           E(
-            "排除 " +
-              (s.excluded_studies.join("、") || "—") +
-              " · 主分析 k=" +
-              r.k +
-              " · 情景 " +
-              (s.k == null ? T("暂不可估计") : "k=" + s.k + " · " + s.method),
+            T("排除 {excluded} · 主分析 k={main} · 情景 {scenario}", {
+              excluded: s.excluded_studies.join("、") || "—",
+              main: studioLocale.number(r.k),
+              scenario:
+                s.k == null
+                  ? T("暂不可估计")
+                  : "k=" + studioLocale.number(s.k) + " · " + s.method,
+            }),
           ) +
           "</p>" +
           (s.detail ? note(s.detail, "warn") : "") +
@@ -1303,7 +1315,7 @@ function searchPanel(editable) {
       .join(" / ");
     return (
       "<label>" +
-      E(info.name + (recommended.has(db) ? " · 路线推荐" : "")) +
+      E(T(info.name) + (recommended.has(db) ? " · " + T("路线推荐") : "")) +
       "<small>" +
       E(
         [channel, last ? searchLabels[last.status] : T("尚未检索")]
@@ -1388,7 +1400,7 @@ function sourceDetail(row) {
           ? T("旧版检索记录，建议按新策略重查。")
           : "",
         derived,
-        row.reused ? "沿用上次结果。" : "",
+        row.reused ? T("沿用上次结果。") : "",
       ].filter(Boolean),
     ),
   ].join(" ");
@@ -1409,9 +1421,9 @@ function stagedPanel() {
         .map((b) => [
           '<input type="checkbox" data-batch="' +
             E(b.id) +
-            '" aria-label="选择 ' +
-            E(dbName(b.db)) +
-            ' 的批次">',
+            '" aria-label="' +
+            E(T("选择 {source} 的批次", { source: dbName(b.db) })) +
+            '">',
           E(dbName(b.db)) +
             (b.query
               ? summary(
@@ -1620,7 +1632,7 @@ function progressPanel(job) {
 function searchHistory() {
   if (!p.searches.length) return T("<p>暂无检索或导入批次。</p>");
   return summary(
-    "检索与导入历史（" + p.searches.length + " 条）",
+    T("检索与导入历史（{count} 条）", { count: studioLocale.number(p.searches.length) }),
     table(
       ["来源", "时间", T("方式"), "站点返回", "候选", T("状态与详情")],
       [...p.searches]
@@ -1629,14 +1641,14 @@ function searchHistory() {
           E(dbName(b.db)),
           E(stamp(b.stamp)),
           b.export_filename
-            ? "数据库导出文件 · " + E(b.export_filename)
+            ? E(T("数据库导出文件 · {file}", { file: b.export_filename }))
             : b.filename
               ? T("文件导入")
               : E(channels[b.channel] || "—"),
           b.hits ?? "—",
           b.count,
           b.filename
-            ? "已导入 · " + E(b.filename)
+            ? E(T("已导入 · {file}", { file: b.filename }))
             : E(searchLabels[b.status] || b.status) +
               (b.import_state
                 ? " · " + (b.import_state === "pending" ? T("待选入库") : T("已入库"))
@@ -1647,7 +1659,7 @@ function searchHistory() {
                     "<p>" +
                       E(sourceDetail(b)) +
                       "</p>" +
-                      (b.guidance ? note("AI 建议 · " + b.guidance) : "") +
+                      (b.guidance ? note(T("AI 建议 · {text}", { text: b.guidance })) : "") +
                       T("<strong>保存的检索式</strong><pre>") +
                       E(b.query) +
                       "</pre>" +
@@ -1694,9 +1706,9 @@ function content(n) {
   if (n === 2)
     return (
       note(
-        "方案字段采用 " +
-          r.framework +
-          "。修改研究问题或方案会重置纳排决定，旧版本可从历史恢复。",
+        T("方案字段采用 {framework}。修改研究问题或方案会重置纳排决定，旧版本可从历史恢复。", {
+          framework: r.framework,
+        }),
         "warn",
       ) +
       actions(btn("plan", "AI 起草研究方案")) +
@@ -1938,7 +1950,7 @@ function reviewPanel() {
         )
       : "") +
     (r.confirmed
-      ? note("复核人 " + r.confirmed.name + " · 版本 " + p.rev) +
+      ? note(T("复核人 {name} · 版本 {rev}", { name: r.confirmed.name, rev: studioLocale.number(p.rev) })) +
         actions(btn("go", "进入图形与成果 →", "primary", 14))
       : r.blockers.length
         ? ""
@@ -2044,10 +2056,10 @@ async function checkComponents(target, s) {
       (name) => !versions[name] || versions[name] === "missing",
     );
     if (missing.length)
-      throw Error("当前路线缺少 R 组件 " + missing.join("、"));
-    target.textContent =
-      required.map((name) => name + " " + versions[name]).join(" · ") +
-      " 已就绪";
+      throw Error(T("当前路线缺少 R 组件 {packages}", { packages: missing.join(", ") }));
+    target.textContent = T("{packages} 已就绪", {
+      packages: required.map((name) => name + " " + versions[name]).join(" · "),
+    });
   } catch (e) {
     target.innerHTML = note(e.message, "warn") + btn("env", "检查统计环境");
   }
@@ -2139,7 +2151,9 @@ function stageGuide() {
         ];
       return c?.unique
         ? [
-            "课题已有 " + c.unique + " 篇唯一报告，可以检查去重结果。",
+            T("课题已有 {count} 篇唯一报告，可以检查去重结果。", {
+              count: studioLocale.number(c.unique),
+            }),
             T("检查去重结果"),
             "go",
             5,
@@ -2173,16 +2187,18 @@ function stageGuide() {
         ];
       return c?.unique && c.screened === c.unique
         ? [
-            "初筛已保存。共有 " + c.sought + " 篇进入全文阶段。",
+            T("初筛已保存。共有 {count} 篇进入全文阶段。", {
+              count: studioLocale.number(c.sought),
+            }),
             T("进入全文审查"),
             "go",
             7,
           ]
         : c?.unique
           ? [
-              "还有 " +
-                (c.unique - c.screened) +
-                " 篇待筛选。选择纳入或排除，并保存本页决定。",
+              T("还有 {count} 篇待筛选。选择纳入或排除，并保存本页决定。", {
+                count: studioLocale.number(c.unique - c.screened),
+              }),
               T("保存本页初筛"),
               "screen",
             ]
@@ -2193,9 +2209,9 @@ function stageGuide() {
         return ["请先完成并保存题名摘要筛选。", T("返回初筛"), "go", 6];
       return p.workflow[6].status === "done"
         ? [
-            "全文决定已保存。已纳入 " +
-              c.included_reports +
-              " 篇报告，可继续提取。",
+            T("全文决定已保存。已纳入 {count} 篇报告，可继续提取。", {
+              count: studioLocale.number(c.included_reports),
+            }),
             T("进入提取与核验"),
             "go",
             8,
@@ -2208,10 +2224,10 @@ function stageGuide() {
     case 8:
       return [
         t.rows.length
-          ? "当前任务已有 " +
-            t.rows.length +
-            " 行数据。核对研究 ID、时间点和数据来源后保存。"
-          : "导入 Excel / CSV，或手动添加数据行。保存后可开始校验。",
+          ? T("当前任务已有 {count} 行数据。核对研究 ID、时间点和数据来源后保存。", {
+              count: studioLocale.number(t.rows.length),
+            })
+          : T("导入 Excel / CSV，或手动添加数据行。保存后可开始校验。"),
         "保存并校验数据",
         "saveCheck",
       ];
@@ -2282,9 +2298,9 @@ function stageGuide() {
         ];
       return [
         p.review.blockers.length
-          ? "还有 " +
-            p.review.blockers.length +
-            " 项阻塞。请处理下方列出的事项。"
+          ? T("还有 {count} 项阻塞。请处理下方列出的事项。", {
+              count: studioLocale.number(p.review.blockers.length),
+            })
           : "填写复核人和说明，确认当前版本后进入成果页。",
       ];
     default:
@@ -2450,12 +2466,16 @@ function render() {
     btn("history", "版本历史") +
     btn("auto", "自动运行", "primary") +
     '</div></header><nav class="workflow-progress" aria-label="' + E(T("全流程进度")) + '">' +
-    '<div class="spread"><strong>' + T("全流程进度") + "</strong><small>" + (studioLocale.language() === "zh-CN" ? "已完成 " : "Completed ") +
-    completed +
-    " / " +
-    p.workflow.filter((item) => item.status !== "skip").length +
-    (studioLocale.language() === "zh-CN" ? " 步 · 当前第 " : " steps · Step ") +
-    step +
+    '<div class="spread"><strong>' +
+    T("全流程进度") +
+    "</strong><small>" +
+    E(
+      T("已完成 {done} / {total} 步 · 当前第 {step} 步", {
+        done: studioLocale.number(completed),
+        total: studioLocale.number(p.workflow.filter((item) => item.status !== "skip").length),
+        step: studioLocale.number(step),
+      }),
+    ) +
     '</small></div><div id="workflowTrack">' +
     workflowGroupsHTML(route, true) +
     "</div></nav>" +
@@ -2558,10 +2578,10 @@ function reviewDialog(d) {
         "</pre>"
       : row
         ? note(
-            "第 " +
-              (Number(other) + 1) +
-              " 行 · " +
-              (task().rows[other]?.study_id || ""),
+            T("第 {row} 行 · {study}", {
+              row: studioLocale.number(Number(other) + 1),
+              study: task().rows[other]?.study_id || "",
+            }),
           )
         : reports.map((r) => "<p>" + reportTitle(r) + "</p>").join("");
   dialog(
@@ -2586,23 +2606,21 @@ function opinionView(j) {
   const o = j.opinion;
   if (!o) return "";
   return (
-    "<h3>AI 独立复核 · " +
-    E(o.target) +
+    "<h3>" +
+    E(T("AI 独立复核 · {target}", { target: o.target })) +
     "</h3>" +
     note(
-      T("项目版本 ") +
-        j.rev +
-        " · " +
-        o.model.model +
-        " · " +
-        (o.instruction || "按已保存方案核对") +
-        "。建议仅供核对，未自动修改项目。",
+      T("项目版本 {rev} · {model} · {instruction}。建议仅供核对，未自动修改项目。", {
+        rev: studioLocale.number(j.rev),
+        model: o.model.model,
+        instruction: o.instruction || T("按已保存方案核对"),
+      }),
     ) +
     (j.status !== "done"
       ? note("任务未完成，下方可能只包含部分材料。", "warn")
       : "") +
     (o.missing.length
-      ? note("未读到文字的页面：" + o.missing.join("、"), "warn")
+      ? note(T("未读到文字的页面：{pages}", { pages: o.missing.join(", ") }), "warn")
       : "") +
     o.findings
       .map(
@@ -2621,8 +2639,8 @@ function opinionView(j) {
               item.page +
               '">' +
               (item.matched
-                ? "查看引文 · 第 " + item.page + " 页"
-                : "引文未定位，请核对原文片段") +
+                ? E(T("查看引文 · 第 {page} 页", { page: studioLocale.number(item.page) }))
+                : E(T("引文未定位，请核对原文片段"))) +
               "</a>"
             : "") +
           (item.quote ? "<blockquote>" + E(item.quote) + "</blockquote>" : "") +
@@ -2920,7 +2938,7 @@ async function preview() {
   const data = await request(path() + "/imports", f);
   const sheet = data.sheet || value("sheet");
   dialog(
-    "预览列映射 · " + data.rows.length + " 行",
+    T("预览列映射 · {count} 行", { count: studioLocale.number(data.rows.length) }),
     (data.sheets.length
       ? select("sheet", "工作表", obj(data.sheets), sheet)
       : "") +
@@ -3036,8 +3054,8 @@ async function command(a, d) {
       rec.route,
       rec.reason ||
         (rec.matched
-          ? "推荐 " + routes[rec.route].title + "。可在下方切换路线。"
-          : "未识别明确类型，请选择适合的路线。"),
+          ? T("推荐 {route}。可在下方切换路线。", { route: T(routes[rec.route].title) })
+          : T("未识别明确类型，请选择适合的路线。")),
     );
   }
   if (a === "create") create(d);
@@ -3066,7 +3084,10 @@ async function command(a, d) {
           .map((v) =>
             btn(
               "previewLegacy",
-              "<strong>" + E(v.title) + "</strong>" + v.extracted_count + " 行",
+              "<strong>" +
+                E(v.title) +
+                "</strong>" +
+                E(T("{count} 行", { count: studioLocale.number(v.extracted_count) })),
               "listitem",
               v.id,
             ),
@@ -3133,7 +3154,7 @@ async function command(a, d) {
       "saveManualDedup",
     ].includes(a)
   )
-    throw Error("本页有未保存修改，请先保存或撤销后再处理。");
+    throw Error(T("本页有未保存修改，请先保存或撤销后再处理。"));
   if (a === "secondOpinion") {
     if (d === "pair")
       d = [value("leftReport"), value("rightReport")]
@@ -3162,10 +3183,10 @@ async function command(a, d) {
     paintJob(job);
     $("jobHistory").innerHTML = jobHistory();
     watch(job.id);
-    notify("已开始单项复核，完成后会显示意见。");
+    notify(T("已开始单项复核，完成后会显示意见。"));
   }
   if (a === "copyOpinion")
-    await copyToClipboard(d, "建议检索式已复制，可在第 3 步修改并保存");
+    await copyToClipboard(d, T("建议检索式已复制，可在第 3 步修改并保存"));
   if (a === "reviewDedup") await startStageWork("dedup");
   if (a === "confirmDedup" || a === "saveDedup") {
     const items = Object.values(p.dedup_candidates || {}).map((pair, i) => ({
@@ -3237,7 +3258,7 @@ async function command(a, d) {
     if (
       clear &&
       !confirm(
-        "应用本轮明确纳排？不确定意见保留待复核。若本轮复筛已纳入报告，明确排除会更新其初筛决定。",
+        T("应用本轮明确纳排？不确定意见保留待复核。若本轮复筛已纳入报告，明确排除会更新其初筛决定。"),
       )
     )
       return;
@@ -3399,7 +3420,7 @@ async function command(a, d) {
     }
   }
   if (["papers", "attachment", "citationExport"].includes(a)) {
-    if (searchBusy()) throw Error("请等后台任务结束或暂停后再导入");
+    if (searchBusy()) throw Error(T("请等后台任务结束或暂停后再导入"));
     const fs = [...$(a === "attachment" ? "attachment" : "papers").files];
     if (!fs.length) throw Error(T("请选择文件"));
     const pid = p.id;
@@ -3443,8 +3464,12 @@ async function command(a, d) {
   if (a === "proofFull") {
     const r = p.reports.find((r) => r.id === d);
     dialog(
-      "登记已独立完成的全文复核 · " + d,
-      note("最终决定 " + r.full + "。出现不同意见须记录仲裁依据。") +
+      T("登记已独立完成的全文复核 · {id}", { id: d }),
+      note(
+        T("最终决定 {decision}。出现不同意见须记录仲裁依据。", {
+          decision: T(r.full),
+        }),
+      ) +
         grid(
           input("person1", "研究者一"),
           input("person2", "研究者二"),
@@ -3472,7 +3497,7 @@ async function command(a, d) {
     });
   if (a === "attach")
     dialog(
-      "关联全文或附录 · " + d,
+      T("关联全文或附录 · {id}", { id: d }),
       '<input type="file" id="attachment" accept=".pdf,.xml" multiple>' +
         actions(btn("attachment", "上传", "primary", d)),
     );
@@ -3518,7 +3543,7 @@ async function command(a, d) {
   if (a === "repreview") await preview();
   if (a === "append") {
     if (!$("box").rows.length || $("box").rows.every((row) => !row.study_id))
-      throw Error("请先映射研究 ID，刷新预览后再导入");
+      throw Error(T("请先映射研究 ID，刷新预览后再导入"));
     await edit({ rows: [...readRows(), ...$("box").rows] });
   }
   if (a === "addRow") redraw([...readRows(), {}]);
@@ -3570,11 +3595,11 @@ async function command(a, d) {
     validation = { pid: p.id, aid, rev: p.rev };
     render();
     recordFeedback(
-      "结构校验通过，共 " + v.rows.length + " 行数据。",
+      T("结构校验通过，共 {count} 行数据。", { count: studioLocale.number(v.rows.length) }),
       "success",
     );
     $("checked").innerHTML =
-      note("通过结构校验 · " + v.rows.length + " 行") +
+      note(T("通过结构校验 · {count} 行", { count: studioLocale.number(v.rows.length) })) +
       v.notes.map((s) => note(s, "warn")).join("") +
       summary("查看标准化数据", json(v.rows)) +
       actions(btn("go", "进入主分析", "primary", 11));
@@ -3597,7 +3622,7 @@ async function command(a, d) {
     notify(T("敏感性分析方案已保存"));
   }
   if (a === "run") {
-    if (dirty) throw Error("请先保存敏感性分析方案");
+    if (dirty) throw Error(T("请先保存敏感性分析方案"));
     p = await request("/analyses/" + aid + "/runs", { pid: p.id, rev: p.rev });
     render();
     recordFeedback("主分析已完成。结果和模型提示显示在本页。", "success");
@@ -3638,7 +3663,7 @@ async function command(a, d) {
   }
   if (a === "auto") autorun();
   if (a === "auth") {
-    if (dirty) throw Error("请先保存页面编辑再变更授权");
+    if (dirty) throw Error(T("请先保存页面编辑再变更授权"));
     if (
       p.authorization &&
       !confirm(T("撤销本项目的全文发送授权？后续 AI 全文任务将暂停。"))
@@ -3684,8 +3709,8 @@ async function command(a, d) {
     else
       recordFeedback(
         a === "pause"
-          ? "已请求暂停，等待保存当前批次。"
-          : "已请求取消，已保存的批次会保留。",
+          ? T("已请求暂停，等待保存当前批次。")
+          : T("已请求取消，已保存的批次会保留。"),
         "success",
       );
     await watch(d);
