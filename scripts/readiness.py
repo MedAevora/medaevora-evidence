@@ -83,10 +83,10 @@ SENSITIVE_NAMES = re.compile(
 def allowed(path: Path) -> bool:
     rel = path.relative_to(ROOT)
     if len(rel.parts) == 1:
-        return rel.name in DOCS or bool(
-            re.fullmatch(r"requirements(?:-[a-z-]+)?\.txt", rel.name)
-        )
+        return rel.name in DOCS or rel.name == "requirements.txt"
     top = rel.parts[0]
+    if top == "requirements":
+        return len(rel.parts) == 2 and rel.suffix == ".txt"
     if top in {"medaevora_evidence", "metasearch"}:
         return rel.suffix in {".py", ".js", ".css", ".html", ".json", ".R", ".lock"}
     if top == "scripts":
@@ -99,6 +99,8 @@ def allowed(path: Path) -> bool:
             "test_v10_studio.py",
             "test_readiness.py",
             "test_global_readiness.py",
+            "test_search_diagnostics.py",
+            "test_reference_cases.py",
         }
     if rel.as_posix() == "docs/studio-demo.png":
         return True
