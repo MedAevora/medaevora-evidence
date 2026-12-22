@@ -47,12 +47,13 @@ jobs:
           node --check medaevora_evidence/v10/static/studio.js
           node --check medaevora_evidence/v9/static/app.js
           ruff check --select E9,F63,F7,F82 medaevora_evidence metasearch scripts
-          ruff format --check medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py metasearch scripts/build_candidate.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/readiness.py scripts/smoke_i18n.py tests/test_global_readiness.py
+          ruff format --check medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py metasearch scripts/build_candidate.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/readiness.py scripts/smoke_i18n.py tests/test_global_readiness.py tests/test_search_diagnostics.py
           mypy --strict medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py
       - name: Studio tests and coverage
         run: |
           python -m coverage run --source=medaevora_evidence -m unittest discover -s tests -p 'test_v*_studio.py'
           python -m unittest discover -s tests -p test_global_readiness.py
+          python -m unittest discover -s tests -p test_search_diagnostics.py
           python -m coverage xml
           python -m coverage report
       - name: Upload coverage
@@ -96,12 +97,13 @@ jobs:
           node --check medaevora_evidence/v10/static/studio.js
           node --check medaevora_evidence/v9/static/app.js
           ruff check --select E9,F63,F7,F82 medaevora_evidence metasearch scripts
-          ruff format --check medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py metasearch scripts/build_candidate.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/readiness.py scripts/smoke_i18n.py tests/test_global_readiness.py
+          ruff format --check medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py metasearch scripts/build_candidate.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/readiness.py scripts/smoke_i18n.py tests/test_global_readiness.py tests/test_search_diagnostics.py
           mypy --strict medaevora_evidence/settings.py medaevora_evidence/v10/prompts.py
       - name: Studio tests and coverage
         run: |
           python -m coverage run --source=medaevora_evidence -m unittest discover -s tests -p 'test_v*_studio.py'
           python -m unittest discover -s tests -p test_global_readiness.py
+          python -m unittest discover -s tests -p test_search_diagnostics.py
           python -m coverage xml
           python -m coverage report
       - name: Upload coverage
