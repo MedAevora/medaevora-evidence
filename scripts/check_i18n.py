@@ -80,7 +80,9 @@ def main():
     if missing := parser.labels - source.keys():
         raise ValueError(f"Unenrolled V9 static labels: {sorted(missing)}")
     print(f"V9 static labels enrolled: {len(parser.labels)}/{len(parser.labels)}.")
-    js = (STATIC / "studio.js").read_text(encoding="utf-8")
+    js = "\n".join(
+        path.read_text(encoding="utf-8") for path in sorted(STATIC.glob("studio*.js"))
+    )
     fragments = {s for s in re.findall(r"[\u3400-\u9fff]+", js)}
     print(f"{len(registry)} locale packs × {len(source)} matching keys.")
     print(

@@ -101,6 +101,7 @@ def allowed(path: Path) -> bool:
             "test_global_readiness.py",
             "test_search_diagnostics.py",
             "test_reference_cases.py",
+            "test_job_messages.py",
         }
     if rel.as_posix() == "docs/studio-demo.png":
         return True
