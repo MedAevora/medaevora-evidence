@@ -7,5 +7,5 @@ recursive-include examples/v10 *.csv
 recursive-include third_party *.md *.json *.rst biopython-LICENSE
 include scripts/build_candidate.py scripts/readiness.py scripts/check_docs.py scripts/check_english.py scripts/check_i18n.py scripts/smoke_i18n.py scripts/smoke_studio_v10.py scripts/validate_studio_v10.py
 include scripts/quickstart.sh scripts/quickstart.ps1 scripts/docker-entrypoint.sh
-include tests/test_v9_studio.py tests/test_v10_studio.py tests/test_global_readiness.py tests/test_search_diagnostics.py tests/test_reference_cases.py
+include tests/test_v9_studio.py tests/test_v10_studio.py tests/test_global_readiness.py tests/test_search_diagnostics.py tests/test_reference_cases.py tests/test_job_messages.py
 global-exclude *.py[cod] __pycache__ .DS_Store

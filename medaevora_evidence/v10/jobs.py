@@ -9,7 +9,7 @@ from ..catalog import DB
 from ..v9 import browser_adapters, connectors, fulltext_v9, config, onboarding
 from ..v9.llm import LLMClient, LLMError
 from ..v9.pipeline import ALL_SOURCES
-from . import store, evidence, workflow, prompts
+from . import store, evidence, workflow, prompts, messages
 from .routes import ROUTES, DOMAINS, LABELS
 from .statistics.analysis import analyze, NUMBERS
 
@@ -317,10 +317,17 @@ def checkpoint(job, status, message):
 def log_job(job, status, message, step=None):
     if step is not None:
         job["step"] = step
+    structured = messages.classify(message)
+    entry = dict(stamp=store.now(), step=job.get("step"), status=status, message=message)
+    if structured:
+        entry.update(structured)
+        job["message_code"] = structured["code"]
+        job["message_params"] = structured["params"]
+    else:
+        job.pop("message_code", None)
+        job.pop("message_params", None)
     events = job.setdefault("events", [])
-    events.append(
-        dict(stamp=store.now(), step=job.get("step"), status=status, message=message)
-    )
+    events.append(entry)
     del events[:-160]
     checkpoint(job, status, message)
 
@@ -332,7 +339,12 @@ def get(jid):
             raise ValueError("任务不存在")
         j = json.loads(row[0])
         if j["status"] == "running" and jid not in active:
-            j.update(status="paused", message="服务重启，可从已保存阶段恢复")
+            msg = "服务重启，可从已保存阶段恢复"
+            j.update(status="paused", message=msg)
+            structured = messages.classify(msg)
+            if structured:
+                j["message_code"] = structured["code"]
+                j["message_params"] = structured["params"]
         return j
 
 
