@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib import font_manager, rc_context
-from matplotlib.patches import Polygon
+from matplotlib.patches import FancyBboxPatch, Polygon
 from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullFormatter
 from scipy.special import expit
 from scipy.stats import chi2
@@ -152,10 +152,10 @@ def forest(
         est_x = 1.0 + 0.022 / pos.width
         weight_x = (0.962 - pos.x0) / pos.width
     else:
-        band_left = -0.36
-        band_right = 1.48 if has_weights else 1.38
-        est_x = 1.04
-        weight_x = 1.44
+        band_left = -0.34
+        band_right = 1.66
+        est_x = 1.05
+        weight_x = 1.62
 
     if pooled:
         values.append(dict(pooled, label=text_label("Pooled", locale)))
@@ -406,7 +406,7 @@ def make(r, kind, opt):
     if is_single_forest:
         width = max(width, 9.2)
     if kind == "paired":
-        width = max(width, 10)
+        width = max(width, 11.5)
     if kind == "flow":
         width = max(width, 6)
         h = 7.3
@@ -425,10 +425,12 @@ def make(r, kind, opt):
         title = opt.get("title") or f"{title} · {tr('Sensitivity analyses')}"
     fig = Figure(
         figsize=(width, h),
-        layout=None if is_single_forest else "constrained",
+        layout=None if (is_single_forest or kind == "paired") else "constrained",
         facecolor="white",
     )
-    fig.suptitle(title, weight="bold", fontsize=12.5, color="#0f172a", y=0.965 if is_single_forest else 0.98)
+    if not is_single_forest and kind != "paired":
+        fig.get_layout_engine().set(rect=(0, 0.02, 1, 0.91))
+    fig.suptitle(title, weight="bold", fontsize=12.5, color="#0f172a", y=0.965)
     if kind in ("flow", "appraisal") and opt.get("caption"):
         fig.supxlabel(opt["caption"], fontsize=8, color="#475569")
     if kind == "flow":
@@ -460,9 +462,10 @@ def make(r, kind, opt):
     )
     ratio = m in RATIO
     if kind == "paired":
-        for i, (ax, col, label) in enumerate(
-            zip(fig.subplots(1, 2), ["sens", "spec"], ["Sensitivity", "Specificity"])
+        for i, (x0, col, label) in enumerate(
+            [(0.095, "sens", "Sensitivity"), (0.575, "spec", "Specificity")]
         ):
+            ax = fig.add_axes([x0, 0.12, 0.235, 0.72])
             forest(
                 ax,
                 [dict(p[col], label=p["label"]) for p in points],
@@ -529,42 +532,100 @@ def make(r, kind, opt):
     elif kind == "regression":
         reg = r["regression"]
         x = np.array([r["covariates"][p["label"]] for p in points])
+        y = np.array([p["yi"] for p in points])
         ax.scatter(
             x,
-            [p["yi"] for p in points],
-            s=[6 + 3 * p.get("weight", 1) for p in points],
-            color=primary,
-            alpha=0.7,
+            y,
+            s=[24 + min(p.get("weight", 2) * 5.0, 180) for p in points],
+            facecolor=primary,
+            edgecolor="#ffffff",
+            linewidths=0.85,
+            alpha=0.82,
+            zorder=3,
         )
         b0, b1 = [v["estimate"] for v in reg["coefficients"]]
-        grid = np.linspace(min(x), max(x))
-        ax.plot(grid, b0 + b1 * (grid - reg["moderator_center"]), color=accent)
-        ax.set(xlabel=s["moderator"], ylabel=("ln " if ratio else "") + m)
+        grid = np.linspace(min(x), max(x), 120)
+        ax.plot(
+            grid,
+            b0 + b1 * (grid - reg["moderator_center"]),
+            color=accent,
+            lw=2.0,
+            zorder=4,
+        )
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color("#94a3b8")
+        ax.spines[["left", "bottom"]].set_linewidth(0.85)
+        ax.tick_params(colors="#475569", length=3.5, width=0.8)
+        ax.grid(color="#e2e8f0", lw=0.6, zorder=0)
+        ax.set_xlabel(s["moderator"], labelpad=6, color="#334155", weight="bold")
+        ax.set_ylabel(("ln " if ratio else "") + m, labelpad=6, color="#334155", weight="bold")
     elif kind == "funnel":
         x = np.array([p["yi"] for p in points])
         se = np.sqrt([p["vi"] for p in points])
-        mu = np.average(x, weights=1 / se**2)
-        ax.scatter(x, se, c=primary)
+        mu = float(np.average(x, weights=1 / se**2))
+        se_max = float(se.max()) * 1.08
+        ax.add_patch(
+            Polygon(
+                [
+                    (mu, 0),
+                    (mu - 1.96 * se_max, se_max),
+                    (mu + 1.96 * se_max, se_max),
+                ],
+                facecolor="#f1f5f9",
+                edgecolor="none",
+                alpha=0.9,
+                zorder=0,
+            )
+        )
+        ax.axvline(mu, color="#475569", ls=":", lw=1.0, zorder=1)
         for sign in (-1, 1):
             ax.plot(
-                [mu, mu + sign * 1.96 * se.max()], [0, se.max()], color=accent, ls="--"
+                [mu, mu + sign * 1.96 * se_max],
+                [0, se_max],
+                color=accent,
+                ls="--",
+                lw=1.15,
+                alpha=0.85,
+                zorder=2,
             )
-        ax.set(xlabel=("ln " if ratio else "") + m, ylabel=tr("Standard error"))
-        ax.invert_yaxis()
+        ax.scatter(
+            x,
+            se,
+            s=46,
+            facecolor=primary,
+            edgecolor="#ffffff",
+            linewidths=0.85,
+            alpha=0.9,
+            zorder=4,
+        )
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color("#94a3b8")
+        ax.spines[["left", "bottom"]].set_linewidth(0.85)
+        ax.tick_params(colors="#475569", length=3.5, width=0.8)
+        ax.grid(axis="y", color="#e2e8f0", lw=0.6, zorder=0)
+        ax.set_ylim(se_max, 0)
+        ax.set_xlabel(("ln " if ratio else "") + m, labelpad=6, color="#334155", weight="bold")
+        ax.set_ylabel(tr("Standard error"), labelpad=6, color="#334155", weight="bold")
     elif kind == "sroc":
+        ax.plot([0, 1], [0, 1], color="#cbd5e1", ls=":", lw=0.95, zorder=0)
         ax.scatter(
             [1 - p["spec"]["estimate"] for p in points],
             [p["sens"]["estimate"] for p in points],
-            c=primary,
+            s=44,
+            facecolor=primary,
+            edgecolor="#ffffff",
+            linewidths=0.85,
+            alpha=0.88,
+            zorder=3,
             label=tr("Studies"),
         )
         b = np.array(r["mean"])
         cv = np.array(r["cov"])
         re = np.array(r["between"])
-        angle = np.linspace(0, 2 * np.pi, 220)
-        for v, style, label in [
-            (cv, "-", "95% confidence"),
-            (cv + re, "--", "95% prediction"),
+        angle = np.linspace(0, 2 * np.pi, 240)
+        for v, style, label, fill_alpha in [
+            (cv, "-", "95% confidence", 0.10),
+            (cv + re, "--", "95% prediction", 0.0),
         ]:
             coords = expit(
                 b[:, None]
@@ -572,23 +633,62 @@ def make(r, kind, opt):
                 @ np.array([np.cos(angle), np.sin(angle)])
                 * math.sqrt(chi2.ppf(0.95, 2))
             )
-            ax.plot(1 - coords[1], coords[0], color=accent, ls=style, label=tr(label))
-        grid = np.linspace(-6, 6, 200)
+            if fill_alpha:
+                ax.fill(
+                    1 - coords[1],
+                    coords[0],
+                    color=accent,
+                    alpha=fill_alpha,
+                    zorder=1,
+                )
+            ax.plot(
+                1 - coords[1],
+                coords[0],
+                color=accent,
+                ls=style,
+                lw=1.45 if style == "-" else 1.25,
+                zorder=2,
+                label=tr(label),
+            )
+        grid = np.linspace(-6, 6, 220)
         ax.plot(
             expit(grid),
             expit(b[0] - re[0, 1] / re[1, 1] * (grid + b[1])),
             color=primary,
+            lw=2.0,
+            zorder=2,
             label=tr("Conditional SROC"),
         )
-        ax.scatter(1 - expit(b[1]), expit(b[0]), marker="D", s=70, c=accent)
+        ax.scatter(
+            1 - expit(b[1]),
+            expit(b[0]),
+            marker="D",
+            s=82,
+            facecolor=accent,
+            edgecolor="#ffffff",
+            linewidths=0.9,
+            zorder=5,
+        )
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color("#94a3b8")
+        ax.spines[["left", "bottom"]].set_linewidth(0.85)
+        ax.tick_params(colors="#475569", length=3.5, width=0.8)
+        ax.grid(color="#e2e8f0", lw=0.6, zorder=0)
         ax.set(
-            xlabel=tr("1 − Specificity"),
-            ylabel=tr("Sensitivity"),
-            xlim=(0, 1),
-            ylim=(0, 1),
+            xlim=(0, 1.01),
+            ylim=(0, 1.01),
             aspect="equal",
         )
-        ax.legend(fontsize=7)
+        ax.set_xlabel(tr("1 − Specificity"), labelpad=6, color="#334155", weight="bold")
+        ax.set_ylabel(tr("Sensitivity"), labelpad=6, color="#334155", weight="bold")
+        ax.legend(
+            fontsize=7.5,
+            frameon=True,
+            facecolor="white",
+            edgecolor="#e2e8f0",
+            framealpha=0.95,
+            loc="lower right",
+        )
     elif kind == "network":
         labels = [p["label"] for p in r["ranks"]]
         positions = {
@@ -597,47 +697,135 @@ def make(r, kind, opt):
                 labels, np.linspace(0, 2 * math.pi, len(labels), endpoint=False)
             )
         }
+        node_totals = {name: 0 for name in labels}
         for edge in r["edges"]:
+            count = len(edge["studies"])
+            node_totals[edge["a"]] = node_totals.get(edge["a"], 0) + count
+            node_totals[edge["b"]] = node_totals.get(edge["b"], 0) + count
             u, v = positions[edge["a"]], positions[edge["b"]]
             ax.plot(
                 *zip(u, v),
-                lw=1 + math.sqrt(len(edge["studies"])),
-                c="#b1c2cc",
-                zorder=0,
+                lw=1.3 + math.sqrt(count) * 1.45,
+                c="#94a3b8",
+                alpha=0.72,
+                solid_capstyle="round",
+                zorder=1,
             )
             ax.text(
                 *((u + v) / 2),
-                str(len(edge["studies"])),
+                str(count),
                 ha="center",
                 va="center",
-                backgroundcolor="white",
+                fontsize=7.5,
+                weight="bold",
+                color="#334155",
+                zorder=2,
+                bbox=dict(
+                    boxstyle="round,pad=0.24",
+                    facecolor="white",
+                    edgecolor="#cbd5e1",
+                    lw=0.7,
+                ),
             )
         for name, xy in positions.items():
-            ax.scatter(*xy, color=accent if name == s["reference"] else primary, s=275)
-            ax.text(*(1.24 * xy), name, ha="center", va="center")
-        ax.set(aspect="equal", xlim=(-1.55, 1.55), ylim=(-1.55, 1.55))
+            is_ref = name == s["reference"]
+            ax.scatter(
+                *xy,
+                facecolor=accent if is_ref else primary,
+                edgecolor="#ffffff",
+                linewidths=1.8,
+                s=360 + min(node_totals.get(name, 0) * 28, 360),
+                zorder=3,
+            )
+            ha = "left" if xy[0] > 0.2 else ("right" if xy[0] < -0.2 else "center")
+            va = "bottom" if xy[1] > 0.55 else ("top" if xy[1] < -0.55 else "center")
+            ax.text(
+                *(1.22 * xy),
+                name,
+                ha=ha,
+                va=va,
+                weight="bold" if is_ref else "normal",
+                color="#0f172a",
+                fontsize=9,
+            )
+        ax.set(aspect="equal", xlim=(-1.65, 1.65), ylim=(-1.55, 1.55))
         ax.axis("off")
     elif kind == "ranking":
         items = sorted(r["ranks"], key=lambda p: p["score"])
-        ax.barh([p["label"] for p in items], [p["score"] for p in items], color=primary)
-        ax.set(xlim=(0, 1), xlabel="P-score")
+        ys = np.arange(len(items))
+        scores = [p["score"] for p in items]
+        ax.barh(ys, [1.0] * len(items), height=0.58, color="#f1f5f9", zorder=0)
+        ax.barh(
+            ys,
+            scores,
+            height=0.58,
+            color=primary,
+            alpha=0.92,
+            edgecolor="none",
+            zorder=2,
+        )
+        for y_pos, score in zip(ys, scores):
+            ax.text(
+                1.025,
+                y_pos,
+                f"{score:.3f}",
+                va="center",
+                ha="left",
+                fontsize=8.2,
+                weight="bold",
+                color="#0f172a",
+            )
+        ax.set_yticks(ys, [p["label"] for p in items])
+        ax.tick_params(axis="y", length=0, pad=8, colors="#1e293b")
+        ax.tick_params(axis="x", colors="#475569", length=3.5, width=0.8)
+        ax.set_xlim(0, 1.13)
+        ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.set_xlabel("P-score", labelpad=6, color="#334155", weight="bold")
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color("#94a3b8")
+        ax.spines["bottom"].set_linewidth(0.85)
+        ax.grid(axis="x", color="#e2e8f0", lw=0.6, zorder=1)
     elif kind == "league":
         names = [p["label"] for p in r["ranks"]]
-        mat = np.zeros((len(names), len(names)))
+        n = len(names)
+        mat = np.zeros((n, n))
+        labels_grid = [[""] * n for _ in range(n)]
         for v in r["league"]:
             i, j = names.index(v["row"]), names.index(v["col"])
             mat[i, j] = math.log(v["estimate"]) if ratio else v["estimate"]
-            ax.text(
-                j,
-                i,
-                ("—" if i == j else f"{v['estimate']:.{dec}f}"),
-                ha="center",
-                va="center",
+            labels_grid[i][j] = "—" if i == j else f"{v['estimate']:.{dec}f}"
+        bound = float(np.max(np.abs(mat))) or 1.0
+        ax.imshow(mat, cmap="RdBu_r", alpha=0.45, vmin=-bound, vmax=bound, zorder=1)
+        for i in range(n):
+            ax.add_patch(
+                Polygon(
+                    [(i - 0.5, i - 0.5), (i + 0.5, i - 0.5), (i + 0.5, i + 0.5), (i - 0.5, i + 0.5)],
+                    facecolor="#f1f5f9",
+                    edgecolor="none",
+                    zorder=2,
+                )
             )
-        ax.imshow(mat, cmap="RdBu_r", alpha=0.42)
-        ax.set_xticks(range(len(names)), names, rotation=35, ha="right")
-        ax.set_yticks(range(len(names)), names)
-        ax.set_xlabel(tr("Row vs column · ") + m)
+            for j in range(n):
+                ax.text(
+                    j,
+                    i,
+                    names[i] if i == j else labels_grid[i][j],
+                    ha="center",
+                    va="center",
+                    weight="bold" if i == j else "normal",
+                    color="#0f172a",
+                    fontsize=8,
+                    zorder=3,
+                )
+        ax.set_xticks(np.arange(-0.5, n, 1), minor=True)
+        ax.set_yticks(np.arange(-0.5, n, 1), minor=True)
+        ax.grid(which="minor", color="white", lw=2.0, zorder=4)
+        ax.tick_params(which="minor", bottom=False, left=False)
+        ax.set_xticks(range(n), names, rotation=28, ha="right")
+        ax.set_yticks(range(n), names)
+        ax.tick_params(length=0, pad=6, colors="#334155")
+        ax.spines[:].set_visible(False)
+        ax.set_xlabel(tr("Row vs column · ") + m, labelpad=8, color="#334155", weight="bold")
     elif kind == "split":
         items = []
         for v in r["splits"]:
@@ -744,43 +932,63 @@ def flow_figure(fig, data, locale="en-US"):
         ("Reports included", c["included_reports"], "Studies included", c["studies"]),
     ]
     for i, (l, x, r, y) in enumerate(items):
-        top = 0.91 - i * 0.193
+        top = 0.89 - i * 0.19
+        is_final = i == 4
         if i:
             ax.annotate(
                 "",
-                (0.27, top + 0.063),
-                (0.27, top + 0.13),
-                arrowprops=dict(arrowstyle="->", color="#839493"),
+                (0.27, top + 0.068),
+                (0.27, top + 0.122),
+                arrowprops=dict(arrowstyle="-|>", color="#64748b", lw=1.35, mutation_scale=12),
             )
         ax.annotate(
             "",
-            (0.6, top),
-            (0.48, top),
-            arrowprops=dict(arrowstyle="->", color="#839493"),
+            (0.555, top),
+            (0.478, top),
+            arrowprops=dict(arrowstyle="-|>", color="#94a3b8", lw=1.25, mutation_scale=11),
         )
-        for pos, text, num in [(0.27, l, x), (0.77, r, y)]:
+        for col_idx, (pos, text, num) in enumerate([(0.27, l, x), (0.76, r, y)]):
+            if is_final:
+                face, edge = "#ecfdf5", "#059669"
+            elif col_idx == 0:
+                face, edge = "#f0f7fc", "#0369a1"
+            else:
+                face, edge = "#f8fafc", "#94a3b8"
             ax.add_patch(
-                Polygon(
-                    [
-                        (pos - 0.2, top - 0.056),
-                        (pos + 0.2, top - 0.056),
-                        (pos + 0.2, top + 0.056),
-                        (pos - 0.2, top + 0.056),
-                    ],
-                    facecolor="#eaf5ef" if i == 4 else "#f1f5f7",
-                    edgecolor="#6d9489",
+                FancyBboxPatch(
+                    (pos - 0.192, top - 0.052),
+                    0.384,
+                    0.104,
+                    boxstyle="round,pad=0.006,rounding_size=0.016",
+                    facecolor=face,
+                    edgecolor=edge,
+                    lw=1.25,
                 )
             )
             ax.text(
                 pos,
-                top,
-                f"{text_label(text, locale)}\n(n = {num})",
+                top + 0.017,
+                text_label(text, locale),
                 ha="center",
                 va="center",
+                weight="bold",
+                color="#0f172a",
+                fontsize=8.8,
             )
+            ax.text(
+                pos,
+                top - 0.021,
+                f"n = {num}",
+                ha="center",
+                va="center",
+                color="#065f46" if is_final else ("#075985" if col_idx == 0 else "#475569"),
+                fontsize=8.5,
+                weight="bold" if is_final else "normal",
+            )
+    ax.plot([0.08, 0.92], [0.052, 0.052], color="#e2e8f0", lw=0.8)
     ax.text(
         0.5,
-        0.012,
+        0.02,
         text_label(
             "Imported / incomplete search history"
             if data["flow_partial"]
@@ -788,6 +996,8 @@ def flow_figure(fig, data, locale="en-US"):
             locale,
         ),
         ha="center",
+        color="#64748b",
+        fontsize=8,
     )
 
 
@@ -802,14 +1012,22 @@ def appraisal_figure(fig, data, locale="en-US"):
             if k not in ("依据与原文定位", "工具版本")
         )
     )
-    ax.set_xticks(range(len(columns)), columns, rotation=30, ha="right")
-    ax.set_yticks(range(len(items)), list(items))
-    ax.set(xlim=(-0.6, len(columns) - 0.4), ylim=(len(items) - 0.4, -0.6))
+    nrows = len(items)
+    ncols = len(columns)
+    for i in range(nrows):
+        if i % 2 == 1:
+            ax.axhspan(i - 0.5, i + 0.5, color="#f8fafc", zorder=0)
+    ax.set_xticks(range(ncols), columns, rotation=28, ha="right")
+    ax.set_yticks(range(nrows), list(items))
+    ax.set(xlim=(-0.6, ncols - 0.4), ylim=(nrows - 0.4, -0.6))
+    ax.tick_params(length=0, pad=7, colors="#334155")
+    ax.grid(color="#e2e8f0", lw=0.6, zorder=1)
+    ax.spines[:].set_visible(False)
     for i, row in enumerate(items.values()):
         for j, d in enumerate(columns):
             text = str(row.get(d, "")).strip().lower()
             color, sign = (
-                ("#95a5ac", "?")
+                ("#94a3b8", "?")
                 if text
                 not in {
                     "低",
@@ -822,15 +1040,36 @@ def appraisal_figure(fig, data, locale="en-US"):
                     "有疑虑",
                 }
                 else (
-                    ("#09715e", "+")
+                    ("#059669", "+")
                     if text in ("low", "低", "低风险")
-                    else ("#b74739", "−")
+                    else ("#dc2626", "−")
                     if text in ("high", "高", "高风险")
-                    else ("#bd8000", "!")
+                    else ("#d97706", "!")
                 )
             )
-            ax.scatter(j, i, color=color, s=190)
-            ax.text(j, i, sign, ha="center", va="center", weight="bold", color="white")
+            ax.scatter(
+                j,
+                i,
+                facecolor=color,
+                edgecolor="#ffffff",
+                linewidths=1.0,
+                s=255,
+                zorder=3,
+            )
+            ax.text(
+                j,
+                i,
+                sign,
+                ha="center",
+                va="center",
+                weight="bold",
+                color="white",
+                fontsize=9,
+                zorder=4,
+            )
     ax.set_xlabel(
-        text_label("+ Low    ! Some concerns    − High    ? Other / missing", locale)
+        text_label("+ Low    ! Some concerns    − High    ? Other / missing", locale),
+        labelpad=9,
+        color="#475569",
+        fontsize=8,
     )
