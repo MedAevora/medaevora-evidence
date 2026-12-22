@@ -122,7 +122,9 @@ def search_payload(pid, batch):
 def listing():
     with db() as con:
         items = con.execute(
-            "SELECT body FROM revisions JOIN (SELECT pid, max(rev) rev FROM revisions GROUP BY pid) USING(pid,rev) ORDER BY stamp DESC, rowid DESC"
+            "SELECT body FROM revisions "
+            "JOIN (SELECT pid, max(rev) rev FROM revisions GROUP BY pid) USING(pid,rev) "
+            "ORDER BY revisions.stamp DESC, revisions.rowid DESC"
         )
         return [
             dict(
