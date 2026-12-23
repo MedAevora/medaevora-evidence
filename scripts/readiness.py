@@ -105,6 +105,12 @@ def allowed(path: Path) -> bool:
         }
     if rel.as_posix() == "docs/studio-demo.png":
         return True
+    if (
+        rel.parts[:2] == ("docs", "showcase")
+        and len(rel.parts) == 3
+        and rel.suffix == ".png"
+    ):
+        return True
     if top in {"docs", ".github", "third_party"}:
         return rel.suffix in {".md", ".yml", ".yaml", ".json", ".rst"} or rel.name in {
             "CODEOWNERS",
