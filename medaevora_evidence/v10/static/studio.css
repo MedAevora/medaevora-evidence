@@ -349,6 +349,49 @@ details {
 .listitem strong {
   flex: 1 1 210px;
 }
+.project-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+.project-row:last-child {
+  border-bottom: 0;
+}
+.project-row .listitem {
+  flex: 1 1 360px;
+  width: auto;
+  border-bottom: 0;
+}
+.project-row .listitem.static {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+.project-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding-right: 4px;
+}
+.project-actions button {
+  font-size: 12px;
+}
+.trash-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.trash-section summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 4px 0;
+}
 .workflow-progress {
   position: sticky;
   top: 0;

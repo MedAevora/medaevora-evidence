@@ -70,13 +70,48 @@ def install(body: dict):
 
 
 @api.get("/projects")
-def listing():
-    return store.listing()
+def listing(archived: bool = False):
+    return store.listing(archived=archived)
 
 
 @api.post("/projects")
 def create(body: dict):
     return saved(store.create(body), "创建课题")
+
+
+@api.post("/projects/{pid}/rename")
+def rename_project(pid: str, body: dict):
+    p = current(pid, body["rev"])
+    clean = str(body.get("title") or "").strip()
+    if not clean:
+        raise ValueError("课题名称不能为空")
+    if len(clean) > 200:
+        raise ValueError("课题名称过长（最多 200 个字符）")
+    p["title"] = clean
+    return saved(p, "重命名课题")
+
+
+@api.post("/projects/{pid}/archive")
+def archive_project(pid: str, body: dict | None = None):
+    reason = str((body or {}).get("reason", ""))
+    try:
+        return store.archive(pid, reason)
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@api.post("/projects/{pid}/unarchive")
+def unarchive_project(pid: str):
+    store.unarchive(pid)
+    return store.detail(store.project(pid))
+
+
+@api.delete("/projects/{pid}")
+def delete_project(pid: str):
+    try:
+        return store.delete_permanently(pid)
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 @api.get("/legacy/{pid}")
@@ -754,7 +789,7 @@ def install_routes(app):
         if not request.url.path.startswith("/api/v10/"):
             return await call_next(request)
         if (
-            request.method == "POST"
+            request.method in ("POST", "PUT", "PATCH", "DELETE")
             and request.headers.get("sec-fetch-site") == "cross-site"
         ):
             return JSONResponse({"detail": "请在平台内提交"}, 403)

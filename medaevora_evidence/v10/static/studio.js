@@ -1041,6 +1041,75 @@ async function command(a, d) {
     go(entry === "papers" ? 4 : entry === "table" ? 8 : 1);
   }
   if (a === "open") return load(d);
+  if (a === "renameProject") {
+    const q = projectMeta.get(d);
+    if (!q) return;
+    dialog(
+      T("重命名课题"),
+      input("renameTitle", "课题名称", q.title, "输入新的课题名称") +
+        actions(btn("saveRename", "保存名称", "primary", d)),
+    );
+    return;
+  }
+  if (a === "saveRename") {
+    const q = projectMeta.get(d);
+    const title = value("renameTitle");
+    if (!title) throw Error(T("课题名称不能为空"));
+    await request("/projects/" + d + "/rename", { title, rev: q.rev });
+    modal.close();
+    await home();
+    notify(T("课题已重命名"));
+    return;
+  }
+  if (a === "archiveProject") {
+    const q = projectMeta.get(d);
+    if (!q) return;
+    dialog(
+      T("移入回收站"),
+      note("课题将移入回收站，所有版本、分析结果与附件都会保留，可随时恢复。") +
+        '<p><strong>' +
+        E(q.title) +
+        "</strong></p>" +
+        actions(btn("confirmArchiveProject", "确认移入回收站", "primary", d)),
+    );
+    return;
+  }
+  if (a === "confirmArchiveProject") {
+    await request("/projects/" + d + "/archive", {});
+    modal.close();
+    await home();
+    notify(T("课题已移入回收站"));
+    return;
+  }
+  if (a === "restoreProject") {
+    await request("/projects/" + d + "/unarchive", {});
+    await home();
+    notify(T("课题已从回收站恢复"));
+    return;
+  }
+  if (a === "deleteProject") {
+    const q = projectMeta.get(d);
+    if (!q) return;
+    dialog(
+      T("彻底删除课题"),
+      note("此操作不可恢复，将永久删除该课题的全部版本、分析快照、任务记录与本地附件。", "warn") +
+        "<p><strong>" +
+        E(q.title) +
+        "</strong></p>" +
+        check("confirmDeleteProject", "我确认彻底删除此课题及全部数据") +
+        actions(btn("confirmDeleteProjectBtn", "确认彻底删除", "danger", d)),
+    );
+    return;
+  }
+  if (a === "confirmDeleteProjectBtn") {
+    if (!yes("confirmDeleteProject"))
+      throw Error(T("请先勾选确认选项后再彻底删除"));
+    await request("/projects/" + d, undefined, false, "DELETE");
+    modal.close();
+    await home();
+    notify(T("课题已彻底删除"));
+    return;
+  }
   if (a === "migrate") {
     const legacy = (await request("/api/projects")).projects;
     dialog(

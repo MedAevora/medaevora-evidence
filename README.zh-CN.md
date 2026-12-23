@@ -191,6 +191,18 @@
 
 ## 🚀 快速开始 · Quick Start
 
+### 🖱️ 免命令行一键启动（推荐）
+
+| 系统 | 双击 / 运行项目根目录下的启动文件 |
+| :--- | :--- |
+| 🍎 **macOS** | 双击 **`Start MedAevora Evidence.command`** |
+| 🪟 **Windows** | 双击 **`Start MedAevora Evidence.bat`** |
+| 🐧 **Linux** | 双击或运行 **`Start MedAevora Evidence.sh`** |
+
+<sub>首次启动会自动检查 Python 3.10+、创建 <code>.venv</code>、安装依赖（按 <code>requirements.txt</code> 哈希缓存，后续启动无需重复安装），并自动打开浏览器；若服务已在运行，会直接打开工作台页面而不会报错。</sub>
+
+### 💻 命令行启动（可选）
+
 > macOS 与 Windows 可沿用原有双击启动入口；终端建议使用 **Python 3.12**。
 
 ```sh

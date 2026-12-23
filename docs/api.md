@@ -8,7 +8,8 @@ FastAPI provides the schema at /openapi.json on the running instance. A configur
 |---|---|
 | Health and auth status | GET /api/health, GET /api/auth/status |
 | Route and metric registry | GET /api/v10/routes |
-| List or create projects | GET or POST /api/v10/projects |
+| List or create projects | GET or POST /api/v10/projects (`?archived=1` for Trash) |
+| Rename, move to trash, restore, or permanently delete | POST /api/v10/projects/{pid}/rename, /archive, /unarchive; DELETE /api/v10/projects/{pid} (trash only) |
 | Read project | GET /api/v10/projects/{pid} |
 | Stage imports | POST /api/v10/projects/{pid}/imports, multipart |
 | Set protocol and query revisions | POST /api/v10/projects/{pid}/protocol/versions |
