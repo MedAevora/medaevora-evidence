@@ -8,7 +8,8 @@
 | --- | --- |
 | 健康及认证状态 | GET /api/health、GET /api/auth/status |
 | 路线与指标 | GET /api/v10/routes |
-| 列出、建立和读取课题 | GET 或 POST /api/v10/projects、GET /api/v10/projects/{pid} |
+| 列出、建立和读取课题 | GET 或 POST /api/v10/projects（`?archived=1` 查看回收站）、GET /api/v10/projects/{pid} |
+| 重命名、移入回收站、恢复或彻底删除 | POST /api/v10/projects/{pid}/rename、/archive、/unarchive；DELETE /api/v10/projects/{pid}（仅限回收站内课题） |
 | 暂存导入 | POST /api/v10/projects/{pid}/imports（multipart） |
 | 保存研究方案和检索式 | POST /api/v10/projects/{pid}/protocol/versions |
 | 工作流任务 | POST /api/v10/projects/{pid}/workflow-jobs、GET /api/v10/jobs/{jid}、POST /api/v10/jobs/{jid}/{action} |

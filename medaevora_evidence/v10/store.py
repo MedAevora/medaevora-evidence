@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import re
+import shutil
 import sqlite3
 import zlib
 import uuid
@@ -54,6 +56,7 @@ def db():
         CREATE TABLE IF NOT EXISTS checks(pid TEXT, rev INTEGER, stamp TEXT, body TEXT, PRIMARY KEY(pid,rev));
         CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,pid TEXT, status TEXT, stamp TEXT, body TEXT);
         CREATE TABLE IF NOT EXISTS search_payloads(pid TEXT, batch TEXT, body BLOB, PRIMARY KEY(pid,batch));
+        CREATE TABLE IF NOT EXISTS archived_projects(pid TEXT PRIMARY KEY, archived_at TEXT, reason TEXT);
         """)
         with con:
             yield con
@@ -119,25 +122,140 @@ def search_payload(pid, batch):
         return unpack(row[0])
 
 
-def listing():
+PROJECT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+
+
+def _assert_valid_pid(pid):
+    if not isinstance(pid, str) or not PROJECT_ID_RE.fullmatch(pid):
+        raise ValueError("无效课题 ID")
+
+
+def _has_active_job(con, pid):
+    return (
+        con.execute(
+            "SELECT 1 FROM jobs WHERE pid=? AND status='running' LIMIT 1", (pid,)
+        ).fetchone()
+        is not None
+    )
+
+
+def listing(archived=False):
     with db() as con:
+        archived_map = {
+            r["pid"]: r["archived_at"]
+            for r in con.execute("SELECT pid, archived_at FROM archived_projects")
+        }
         items = con.execute(
             "SELECT body FROM revisions "
             "JOIN (SELECT pid, max(rev) rev FROM revisions GROUP BY pid) USING(pid,rev) "
             "ORDER BY revisions.stamp DESC, revisions.rowid DESC"
         )
-        return [
-            dict(
+        rows = []
+        for x in items:
+            p = unpack(x[0])
+            is_archived = p["id"] in archived_map
+            if bool(archived) != is_archived:
+                continue
+            item = dict(
                 id=p["id"],
                 title=p["title"],
                 route=p["route"],
                 entry=p["entry"],
+                rev=p["rev"],
                 updated=p["updated"],
                 reports=len(p["reports"]),
                 tasks=len(p["tasks"]),
+                archived=is_archived,
             )
-            for p in map(lambda x: unpack(x[0]), items)
-        ]
+            if is_archived:
+                item["archived_at"] = archived_map[p["id"]]
+            rows.append(item)
+        if archived:
+            rows.sort(key=lambda r: r["archived_at"] or "", reverse=True)
+        return rows
+
+
+def rename(pid, title, rev):
+    _assert_valid_pid(pid)
+    clean = str(title or "").strip()
+    if not clean:
+        raise ValueError("课题名称不能为空")
+    if len(clean) > 200:
+        raise ValueError("课题名称过长（最多 200 个字符）")
+    p = project(pid)
+    if p["rev"] != rev:
+        raise ValueError("课题版本已变化，请刷新后重试")
+    p["title"] = clean
+    return save(p, "重命名课题")
+
+
+def archive(pid, reason=""):
+    _assert_valid_pid(pid)
+    with db() as con:
+        con.execute("BEGIN IMMEDIATE")
+        exists = con.execute(
+            "SELECT 1 FROM revisions WHERE pid=? LIMIT 1", (pid,)
+        ).fetchone()
+        if not exists:
+            raise ValueError("课题不存在")
+        if _has_active_job(con, pid):
+            raise RuntimeError("课题有正在运行的任务，请先停止后再移入回收站")
+        stamp = now()
+        con.execute(
+            "INSERT OR REPLACE INTO archived_projects VALUES(?,?,?)",
+            (pid, stamp, str(reason or "").strip()[:500]),
+        )
+    return dict(id=pid, archived=True, archived_at=stamp)
+
+
+def unarchive(pid):
+    _assert_valid_pid(pid)
+    with db() as con:
+        con.execute("BEGIN IMMEDIATE")
+        exists = con.execute(
+            "SELECT 1 FROM revisions WHERE pid=? LIMIT 1", (pid,)
+        ).fetchone()
+        if not exists:
+            raise ValueError("课题不存在")
+        con.execute("DELETE FROM archived_projects WHERE pid=?", (pid,))
+    return dict(id=pid, archived=False)
+
+
+def delete_permanently(pid):
+    _assert_valid_pid(pid)
+    with db() as con:
+        con.execute("BEGIN IMMEDIATE")
+        exists = con.execute(
+            "SELECT 1 FROM revisions WHERE pid=? LIMIT 1", (pid,)
+        ).fetchone()
+        if not exists:
+            raise ValueError("课题不存在")
+        is_archived = con.execute(
+            "SELECT 1 FROM archived_projects WHERE pid=?", (pid,)
+        ).fetchone()
+        if not is_archived:
+            raise RuntimeError("请先将课题移入回收站后再彻底删除")
+        if _has_active_job(con, pid):
+            raise RuntimeError("课题有正在运行的任务，请先停止后再删除")
+        for table_name in (
+            "revisions",
+            "runs",
+            "checks",
+            "jobs",
+            "search_payloads",
+            "archived_projects",
+        ):
+            con.execute(f"DELETE FROM {table_name} WHERE pid=?", (pid,))
+    base = root().resolve()
+    target = root() / pid
+    if (
+        target.exists()
+        and not target.is_symlink()
+        and target.resolve().parent == base
+        and target.is_dir()
+    ):
+        shutil.rmtree(target)
+    return dict(id=pid, deleted=True)
 
 
 def analysis(raw):
@@ -482,6 +600,9 @@ def detail(p):
                     step=body.get("step") or body.get("options", {}).get("until"),
                 )
             )
+        archived_row = con.execute(
+            "SELECT archived_at FROM archived_projects WHERE pid=?", (p["id"],)
+        ).fetchone()
     complete = [
         True,
         bool(p["protocol"]),
@@ -518,6 +639,8 @@ def detail(p):
         ],
         history=history,
         jobs=jobs,
+        archived=bool(archived_row),
+        archived_at=archived_row["archived_at"] if archived_row else None,
         workflow=[
             dict(
                 step=i,

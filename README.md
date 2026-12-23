@@ -192,6 +192,18 @@
 
 ## 🚀 Quick Start · 快速开始
 
+### 🖱️ One-Click Launch (No Command Line Needed · 免命令行一键启动)
+
+| System | Launcher File in Project Folder |
+| :--- | :--- |
+| 🍎 **macOS** | Double-click **`Start MedAevora Evidence.command`** |
+| 🪟 **Windows** | Double-click **`Start MedAevora Evidence.bat`** |
+| 🐧 **Linux** | Run or double-click **`Start MedAevora Evidence.sh`** |
+
+<sub>On first run, the launcher checks for Python 3.10+, creates <code>.venv</code>, installs dependencies once (cached by SHA-256 of <code>requirements.txt</code>), and opens your browser automatically. Subsequent launches start immediately — and if the workbench is already running, it simply reopens the browser tab.</sub>
+
+### 💻 Command Line (Optional · 命令行启动)
+
 > Use **Python 3.12** for the documented clean-environment path.
 
 ```sh

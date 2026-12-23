@@ -7,6 +7,7 @@ const $ = (id) =>
 const app = $("app");
 const broadProjects = new Set();
 const projectTitles = new Map();
+const projectMeta = new Map();
 modal.addEventListener("close", () => {
   if (!modal.open) {
     $("box").replaceChildren();
@@ -202,7 +203,7 @@ function dialog(title, body) {
     body;
   if (!modal.open) modal.showModal();
 }
-async function request(url, body, blob = false) {
+async function request(url, body, blob = false, method = null) {
   if (body && !(body instanceof FormData)) {
     const language = $("aiOutputLanguage")?.value || "auto";
     if (url.endsWith("/autorun") && body.options) {
@@ -211,11 +212,14 @@ async function request(url, body, blob = false) {
       body = { ...body, output_language: language };
     }
   }
+  const httpMethod = method || (body === undefined ? "GET" : "POST");
   const opts =
     body === undefined
-      ? {}
+      ? httpMethod === "GET"
+        ? {}
+        : { method: httpMethod }
       : {
-          method: "POST",
+          method: httpMethod,
           ...(body instanceof FormData
             ? { body }
             : {
@@ -258,9 +262,16 @@ async function home() {
   p = null;
   dirty = false;
   question = "";
-  const projects = await request("/projects");
+  const [projects, trashed] = await Promise.all([
+    request("/projects"),
+    request("/projects?archived=1"),
+  ]);
   projectTitles.clear();
-  for (const { id, title } of projects) projectTitles.set(id, title);
+  projectMeta.clear();
+  for (const q of [...projects, ...trashed]) {
+    projectTitles.set(q.id, q.title);
+    projectMeta.set(q.id, q);
+  }
   renderWorkspace();
   app.innerHTML =
     T("<header class=\"page-head\"><div><h1>研究课题</h1><p>打开已有课题，或选择一条分析路线新建课题。</p></div>") +
@@ -270,28 +281,61 @@ async function home() {
     T("）</h2>") +
     (projects.length
       ? projects
-          .map((q) =>
-            btn(
-              "open",
-              "<strong>" +
-                E(q.title) +
-                '</strong><span class="tag">' +
-                E(T(routes[q.route].title)) +
-                "</span><small>" +
-                E(
-                  T("{reports} 篇报告 · {tasks} 个结局 · {date}", {
-                    reports: studioLocale.number(q.reports),
-                    tasks: studioLocale.number(q.tasks),
-                    date: q.updated.slice(0, 10),
-                  }),
-                ) +
-                "</small>",
-              "listitem",
-              q.id,
-            ),
+          .map(
+            (q) =>
+              '<div class="project-row">' +
+              btn(
+                "open",
+                "<strong>" +
+                  E(q.title) +
+                  '</strong><span class="tag">' +
+                  E(T(routes[q.route].title)) +
+                  "</span><small>" +
+                  E(
+                    T("{reports} 篇报告 · {tasks} 个结局 · {date}", {
+                      reports: studioLocale.number(q.reports),
+                      tasks: studioLocale.number(q.tasks),
+                      date: q.updated.slice(0, 10),
+                    }),
+                  ) +
+                  "</small>",
+                "listitem",
+                q.id,
+              ) +
+              '<div class="project-actions">' +
+              btn("renameProject", "重命名", "flat", q.id) +
+              btn("archiveProject", "移入回收站", "flat danger", q.id) +
+              "</div></div>",
           )
           .join("")
       : T("<p class=\"empty\">暂无课题。可从下方选择路线开始。</p>")) +
+    (trashed.length
+      ? '<details class="trash-section"><summary>' +
+        E(T("回收站（{count}）", { count: studioLocale.number(trashed.length) })) +
+        "</summary>" +
+        trashed
+          .map(
+            (q) =>
+              '<div class="project-row trashed">' +
+              '<div class="listitem static"><strong>' +
+              E(q.title) +
+              '</strong><span class="tag">' +
+              E(T(routes[q.route].title)) +
+              "</span><small>" +
+              E(
+                T("归档于 {date}", {
+                  date: (q.archived_at || q.updated).slice(0, 10),
+                }),
+              ) +
+              "</small></div>" +
+              '<div class="project-actions">' +
+              btn("restoreProject", "恢复", "flat", q.id) +
+              btn("deleteProject", "彻底删除", "flat danger", q.id) +
+              "</div></div>",
+          )
+          .join("") +
+        "</details>"
+      : "") +
     T("</section><section class=\"panel\"><h2>新建课题</h2><div class=\"smart\">") +
     T("<input id=\"question\" aria-label=\"研究问题\" placeholder=\"输入研究问题，例如 CA19-9 对胰腺癌的诊断准确性如何？\">") +
     btn("match", "推荐路线", "primary") +
