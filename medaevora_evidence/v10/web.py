@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, UploadFile, Form, HTTPException, Request
 from fastapi.responses import Response, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import store, evidence, jobs, figures, export, prompts, workflow as evidence_workflow
+from . import store, evidence, jobs, figures, export, prompts, enrich, workflow as evidence_workflow
 from .routes import ROUTES, LABELS, DOMAINS, recommend, specification
 from .statistics import analysis, engine
 from ..v9.pipeline import ALL_SOURCES
@@ -593,6 +593,20 @@ def confirm_dedup(pid: str, body: dict):
     confirm = body.get("confirm", True) is True
     evidence_workflow.confirm_duplicates(p, items, confirm=confirm)
     return saved(p, "确认去重与研究识别" if confirm else "保存人工重复判断")
+
+
+@api.post("/projects/{pid}/reports/{rid}/web-enrich-screen")
+def web_enrich_screen(pid: str, rid: str, body: dict):
+    p = current(pid, body["rev"])
+    result = enrich.enrich_and_rescreen(
+        p, rid, language=body.get("output_language")
+    )
+    updated = (
+        saved(p, f"联网补全并复筛 {rid}")
+        if result["enriched"] or result["decision"]
+        else store.detail(p)
+    )
+    return {"project": updated, "enrichment": result}
 
 
 @api.post("/projects/{pid}/screen/adopt")

@@ -4,7 +4,8 @@
 
 <img src="docs/showcase/hero-banner.png" alt="MedAevora Evidence — Open Intelligence for Medicine & Science" width="100%" />
 
-<h3>🧬 Local Workbench for Medical Evidence Synthesis &nbsp;·&nbsp; 本地医学循证与 Meta 分析工作台</h3>
+<h3>🧬 From a Single Clinical Question to Journal-Ready Evidence &nbsp;·&nbsp; 从一个临床问题直达期刊级循证出图</h3>
+<p><strong>Full-Auto Pipeline or Human-in-the-Loop at Every Step</strong> &nbsp;·&nbsp; <em>全自动流水线 · 随时人工介入复核</em></p>
 <p><strong>Founder:</strong> Bin Li, MD, PhD &nbsp;·&nbsp; <strong>Organization:</strong> <a href="https://github.com/MedAevora">MedAevora</a> &nbsp;·&nbsp; <em>Open Intelligence for Medicine &amp; Science</em></p>
 
 <p>
@@ -40,23 +41,48 @@
 
 ---
 
-> [!NOTE]
-> **MedAevora Evidence** bridges literature search, deduplication, screening, risk-of-bias appraisal, extracted study data, immutable SQLite analysis revisions, and publication-grade figures inside one **local-first workbench**.
-> 将文献检索、去重筛选、偏倚评价、数据提取、统计分析、版本溯源与期刊级出图无缝串联于本地工作台。
+> [!IMPORTANT]
+> **Start with one clinical research question. Finish with traceable statistical analyses and publication-ready figures.**
+> **MedAevora Evidence** brings protocol setup, literature search, deduplication, AI-assisted screening with live online abstract enrichment, risk-of-bias appraisal, data extraction, Python/R meta-analysis, immutable SQLite revisions, and PRISMA/journal figures into one **local-first workbench**. Run straight through in **full-auto mode**, or **step in as the researcher at any checkpoint** — every uncertain decision stays grouped for your review and sign-off.
+
+```mermaid
+flowchart LR
+    Q["1. Clinical Question\n& Protocol"] --> S["2. Multi-Source Search\nor Refs / PDF / CSV"]
+    S --> D["3. Smart Dedup\nAuto + Manual Queue"]
+    D --> C["4. AI Screen\n+ Online Enrich"]
+    C --> E["5. Data Extraction\n& RoB Appraisal"]
+    E --> M["6. Python / R\n7 Evidence Routes"]
+    M --> F["7. PRISMA & Journal\nFigures + Audit Bundle"]
+```
+
+<table width="100%">
+  <tr>
+    <th width="50%">⚡ Full-Auto Mode · 一路全自动直达出图</th>
+    <th width="50%">🧑‍⚕️ Human-in-the-Loop · 随时人工精准介入</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      Enter a research question (or drop in refs, PDFs, or Excel/CSV). MedAevora Evidence chains protocol setup, search, high-confidence deduplication, batch screening adoption, statistical fitting across 7 evidence routes, and export of SVG/PDF/DPI-ready figures with full SQLite provenance.
+    </td>
+    <td valign="top">
+      Pause and inspect any step without losing momentum. Ambiguous dedup pairs (Step 5) and uncertain screening records (Step 6) are grouped into a single focused queue — click <strong>AI Online Enrich &amp; Re-screen</strong> (PubMed, Europe PMC, OpenAlex, Crossref) to fill missing abstracts before you make the final call.
+    </td>
+  </tr>
+</table>
 
 <table width="100%">
   <tr>
     <td width="33%" valign="top">
       <h4>🔬 Start from a Question · 从研究问题出发</h4>
-      Choose one of 7 analysis routes, register a protocol, query available sources, and review every screening checkpoint.
+      Turn a clinical question into a structured protocol, pick one of 7 analysis routes, query connected sources, and track every checkpoint to final figures.
     </td>
     <td width="33%" valign="top">
       <h4>📚 Start from Refs / PDFs · 从题录或 PDF 出发</h4>
-      Stage imports, deduplicate records, run title/abstract &amp; full-text screening, and extract structured fields with full provenance.
+      Stage imports, review grouped dedup candidates, run AI screening with online abstract enrichment, and extract study fields with full audit trails.
     </td>
     <td width="33%" valign="top">
       <h4>📊 Start from Excel / CSV · 从已有表格出发</h4>
-      Import curated tables, validate analytical units &amp; effect direction, run Python/R models, and export reproducible bundles.
+      Import curated tables, validate analytical units &amp; effect direction, run Python/R models, and export reproducible publication bundles.
     </td>
   </tr>
 </table>
@@ -157,16 +183,16 @@
   <tr>
     <td width="50%" valign="top">
       <ul>
-        <li>🔒 <strong>Local-first &amp; Traceable</strong> — SQLite stores project revisions, screening decisions, and immutable analysis runs.</li>
-        <li>🌐 <strong>Bilingual EN / 简体中文</strong> — Browser auto-detection, persistent toggle, and <strong>1,399</strong> matched V10 locale keys across UI &amp; figures.</li>
+        <li>🔒 <strong>Local-first, Trash &amp; Job Control</strong> — SQLite revisions, project rename/trash/restore/delete, and live vs. orphaned background job reconciliation.</li>
+        <li>🌐 <strong>Bilingual EN / 简体中文</strong> — Browser auto-detection, persistent toggle, and <strong>1,468</strong> matched V10 locale keys across UI &amp; figures.</li>
         <li>📐 <strong>Publication-Grade Export</strong> — One-click SVG, PDF, and 300–1200 DPI PNG/TIFF exports with zero text clipping.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <ul>
-        <li>🧩 <strong>Modular Zero-Build Frontend</strong> — 5 focused classic JS modules (<code>studio-*.js</code>) + typed structured job message codes.</li>
-        <li>🧪 <strong>Verified &amp; Reproducible</strong> — Dual-build digest checks, R cross-validation, Playwright smoke tests, and <code>pip-audit</code> CI.</li>
-        <li>🤖 <strong>Researcher-in-the-Loop AI</strong> — Optional model assistance for eligible text; every suggestion requires human sign-off.</li>
+        <li>🎯 <strong>Focused Manual Review Queues</strong> — Step 5 dedup &amp; Step 6 screening isolate ambiguous records at the top so researchers stay fast and in control.</li>
+        <li>🌍 <strong>AI Online Enrich &amp; Re-screen</strong> — Fetches missing abstracts &amp; metadata from PubMed, Europe PMC, OpenAlex &amp; Crossref before re-running AI opinions, never overwriting human decisions.</li>
+        <li>🧪 <strong>Verified &amp; Reproducible</strong> — Dual-build digest checks, R cross-validation, Playwright smoke tests, <code>mypy --strict</code>, <code>bandit</code>, and <code>pip-audit</code> CI.</li>
       </ul>
     </td>
   </tr>
@@ -196,9 +222,9 @@
 
 | System | Launcher File in Project Folder |
 | :--- | :--- |
-| 🍎 **macOS** | Double-click **`Start MedAevora Evidence.command`** |
-| 🪟 **Windows** | Double-click **`Start MedAevora Evidence.bat`** |
-| 🐧 **Linux** | Run or double-click **`Start MedAevora Evidence.sh`** |
+| 🪟 **Windows** | Double-click **`Start-Windows.bat`** |
+| 🍎 **macOS** | Double-click **`Start-macOS.command`** |
+| 🐧 **Linux** | Run or double-click **`Start-Linux.sh`** |
 
 <sub>On first run, the launcher checks for Python 3.10+, creates <code>.venv</code>, installs dependencies once (cached by SHA-256 of <code>requirements.txt</code>), and opens your browser automatically. Subsequent launches start immediately — and if the workbench is already running, it simply reopens the browser tab.</sub>
 
@@ -253,7 +279,7 @@ docker compose up --build
 | Check | Status | Details |
 | :--- | :---: | :--- |
 | 🐍 Python Matrix &amp; Security | ✅ Passing | Ubuntu 3.10 / 3.12, Windows 3.12, `ruff`, `mypy --strict`, `bandit`, `pip-audit` |
-| 🌐 Bilingual &amp; Smoke Suites | ✅ Passing | 1,399 matching EN/ZH keys · 7-route R cross-check · offline 17-source search smoke |
+| 🌐 Bilingual &amp; Smoke Suites | ✅ Passing | 1,468 matching EN/ZH keys · 7-route R cross-check · offline 17-source search smoke |
 | 📦 Reproducible Candidate Build | ✅ Verified | Double-build SHA-256 parity · clean wheel test · Linux Docker Chromium check |
 | 🍎 Hosted macOS Runner | ℹ️ Non-gating | Kept visible on CI; temporarily decoupled due to GitHub-hosted arm64 queue limits |
 

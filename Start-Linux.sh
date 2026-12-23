@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# MedAevora Evidence — One-click launcher for macOS and Linux.
-# Double-click "Start MedAevora Evidence.command" on macOS, or run this file on Linux.
+# MedAevora Evidence — One-click launcher for Linux (also invoked by Start-macOS.command).
+# Run this file directly on Linux, or double-click "Start-macOS.command" on macOS.
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

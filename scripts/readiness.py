@@ -35,9 +35,9 @@ DOCS = {
     "LICENSE",
     "LICENSE-MIT",
     "LICENSE-APACHE",
-    "Start MedAevora Evidence.command",
-    "Start MedAevora Evidence.sh",
-    "Start MedAevora Evidence.bat",
+    "Start-macOS.command",
+    "Start-Linux.sh",
+    "Start-Windows.bat",
     "pyproject.toml",
     "Dockerfile",
     "docker-compose.yml",
@@ -108,6 +108,7 @@ def allowed(path: Path) -> bool:
             "test_reference_cases.py",
             "test_job_messages.py",
             "test_project_management.py",
+            "test_enrich.py",
         }
     if rel.as_posix() == "docs/studio-demo.png":
         return True
