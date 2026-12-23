@@ -14,11 +14,11 @@
 - Upgraded pinned GitHub Actions to Node.js 24 releases (`actions/checkout@v7.0.1`, `actions/upload-artifact@v7.0.2`, `actions/setup-python@v7.1.0`), eliminating Node.js 20 deprecation warnings (`PR #7`, `PR #12`).
 - Decoupled `test-macos` from `Candidate checks passed` while GitHub-hosted macOS arm64 capacity is starved; macOS CI remains visible on every PR/push/dispatch (`PR #6`).
 - Updated locked dependencies across `PR #6`–`PR #22`: `biopython 1.89`, `opentelemetry-api 1.46.2`, `playwright 1.66.1`, `pyparsing 3.3.4`, `pypdf 7.4.2`, `tqdm 4.70.2`, and `urllib3 2.8.1` (resolving Dependabot `CVE-2025-68463` on `biopython`).
+- Aligned `Dockerfile` base image and pinned Playwright package to `mcr.microsoft.com/playwright/python:v1.66.1-noble` and `playwright==1.66.1` to match `requirements.txt` and `requirements/lock.txt`.
 - Added a narrow, temporary `pip-audit` exception for `CVE-2026-137940` (`pillow==13.0.0`, fix `13.1.0` not yet released on PyPI; no `PIL.ImageMath` usage or untrusted TIFF decoding in this repository).
 
 ### Known Limitations & Owner-Review Items
 - Final public version number and open-source/distribution license (`LICENSE` currently carries non-commercial research terms; policy status `policy-pending`) require owner approval before creating a public GitHub Release.
-- `Dockerfile` retains `mcr.microsoft.com/playwright/python:v1.58.0-noble` and matching `playwright==1.58.0` until verified on a container build host.
 - Re-add `test-macos` to `required.needs` once GitHub-hosted macOS capacity stabilizes, and remove `--ignore-vuln CVE-2026-137940` once `pillow>=13.1.0` ships to PyPI.
 
 ### Earlier Baseline Highlights
