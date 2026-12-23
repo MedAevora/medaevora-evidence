@@ -8,7 +8,7 @@ license: "MIT OR Apache-2.0"
 authors:
   - family-names: Li
     given-names: Bin
-  - name: "MetaSearch Studio contributors"
+  - name: "MedAevora Evidence contributors"
 repository-code: "https://github.com/MedAevora/medaevora-evidence"
 abstract: "A local workbench for evidence retrieval, study review, and meta-analysis."
 keywords:
