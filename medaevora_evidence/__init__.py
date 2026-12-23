@@ -1,1 +1,1 @@
-__version__ = "8.7.0rc10+r2.pilot"
+__version__ = "1.0.0rc1"

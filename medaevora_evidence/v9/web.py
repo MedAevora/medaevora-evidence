@@ -1420,7 +1420,7 @@ def create_app() -> FastAPI:
 h1,h2{{color:#0369a1}} .card{{border:1px solid #cbd5e1;border-radius:10px;padding:18px;margin:18px 0;background:#f8fafc}}
 svg{{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff;margin-bottom:14px;}} table{{width:100%;border-collapse:collapse}} th,td{{border:1px solid #cbd5e1;padding:8px;text-align:left}}</style></head>
 <body><h1>{title}</h1>{extra_sections}
-<footer style="margin-top:28px;padding-top:12px;border-top:1px solid #cbd5e1;color:#64748b;font-size:12px;text-align:center;">Copyright &copy; rockybill · 本系统一切内容仅供学习与学术研究使用，禁止用于任何商业用途。</footer>
+<footer style="margin-top:28px;padding-top:12px;border-top:1px solid #cbd5e1;color:#64748b;font-size:12px;text-align:center;">Copyright &copy; 2026 Bin Li (rockybill) &amp; MedAevora Evidence contributors · Dual-licensed under MIT OR Apache-2.0.</footer>
 </body></html>"""
         return Response(report_html, media_type="text/html", headers={"Content-Disposition": f'attachment; filename="{project_id}_meta_report.html"'})
 

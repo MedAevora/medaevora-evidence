@@ -9,12 +9,12 @@
 
 <p>
   <a href="https://github.com/MedAevora/medaevora-evidence/actions/workflows/ci.yml"><img src="https://github.com/MedAevora/medaevora-evidence/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/version-8.7.0rc10%2Br2.pilot-0284C7?style=flat-square&logo=semanticrelease&logoColor=white" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.0.0rc1-0284C7?style=flat-square&logo=semanticrelease&logoColor=white" alt="Version" />
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/R_Engine-4.3%2B_%E5%8F%AF%E9%80%89-276DC3?style=flat-square&logo=r&logoColor=white" alt="R Engine" />
   <img src="https://img.shields.io/badge/%E7%95%8C%E9%9D%A2-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-059669?style=flat-square" alt="双语界面" />
   <img src="https://img.shields.io/badge/%E5%88%86%E6%9E%90%E8%B7%AF%E7%BA%BF-7_%E5%A4%A7%E5%BE%AA%E8%AF%81%E8%B7%AF%E7%BA%BF-0EA5E9?style=flat-square" alt="7 大循证路线" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-%E9%9D%9E%E5%95%86%E4%B8%9A%E7%A0%94%E7%A9%B6%E6%9D%A1%E6%AC%BE%20(%E5%BE%85%E5%AE%9A)-D97706?style=flat-square" alt="许可证" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT%20OR%20Apache--2.0-059669?style=flat-square" alt="许可证" /></a>
 </p>
 
 <p>
@@ -289,7 +289,7 @@ docker compose up --build
 - 发表前请务必人工核对纳排、原始数据、统计设定和图表；引用时请使用 [CITATION.cff](CITATION.cff) 并注明实际提交哈希、分析引擎与路线。
 
 > [!IMPORTANT]
-> **项目所有者审阅候选版 · Owner-review candidate.** 现行非商业研究条款继续载于 [LICENSE](LICENSE)（政策状态 `policy-pending`）。最终公开发布版本号、开源许可证选择及正式 GitHub Release 发布均须经项目所有者批准。[许可证评估](docs/license-review.md) · [更新日志](CHANGELOG.md)
+> **预发布里程碑 `1.0.0rc1` · 双重开源许可 `MIT OR Apache-2.0`.** 本项目已按所有者决定采用 [MIT](LICENSE-MIT) 与 [Apache-2.0](LICENSE-APACHE) 双重开源许可（详见 [LICENSE](LICENSE)）。第三方 Python、R、Chromium 与外部数据库仍各自适用其原有协议。[许可证评估](docs/license-review.md) · [更新日志](CHANGELOG.md)
 
 <div align="center">
 

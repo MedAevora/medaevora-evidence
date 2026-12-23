@@ -9,12 +9,12 @@
 
 <p>
   <a href="https://github.com/MedAevora/medaevora-evidence/actions/workflows/ci.yml"><img src="https://github.com/MedAevora/medaevora-evidence/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/version-8.7.0rc10%2Br2.pilot-0284C7?style=flat-square&logo=semanticrelease&logoColor=white" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.0.0rc1-0284C7?style=flat-square&logo=semanticrelease&logoColor=white" alt="Version" />
   <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/R_Engine-4.3%2B_Optional-276DC3?style=flat-square&logo=r&logoColor=white" alt="R Engine" />
   <img src="https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-059669?style=flat-square" alt="Bilingual UI" />
   <img src="https://img.shields.io/badge/routes-7_Evidence_Routes-0EA5E9?style=flat-square" alt="7 Routes" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Source--Available%20(Pending)-D97706?style=flat-square" alt="License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-059669?style=flat-square" alt="License" /></a>
 </p>
 
 <p>
@@ -290,7 +290,7 @@ See [MedAevora brand and engineering names](docs/medaevora-brand.md).
 - Cite the exact tested commit revision alongside the analysis engine, route, and model using [CITATION.cff](CITATION.cff).
 
 > [!IMPORTANT]
-> **Owner-review candidate · 项目所有者审阅候选版.** The current non-commercial research terms remain specified in [LICENSE](LICENSE) (`policy-pending`). Final public version selection, open-source/distribution licensing, and public GitHub Releases require explicit approval from the project owner. [License assessment](docs/license-review.md) · [Changelog](CHANGELOG.md)
+> **Pre-release `1.0.0rc1` · Dual-licensed `MIT OR Apache-2.0`.** MedAevora Evidence is dual-licensed under your choice of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) (see [LICENSE](LICENSE)). Third-party Python, R, Chromium, and database terms remain separate. [License review](docs/license-review.md) · [Changelog](CHANGELOG.md)
 
 <div align="center">
 

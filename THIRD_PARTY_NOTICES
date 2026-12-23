@@ -1,5 +1,5 @@
-MetaSearch Studio retains its current project-specific terms in LICENSE.
+MedAevora Evidence (formerly MetaSearch Studio) is dual-licensed under your choice of MIT or Apache-2.0; see LICENSE, LICENSE-MIT, and LICENSE-APACHE.
 
 Python dependencies are installed from upstream packages. Review their installed license files and the candidate SBOM. Biopython's reproduced license notices are in third_party. Statistical worker dependencies installed from R repositories, Chromium and related OS packages are separately licensed. Vendor databases, reference exports, papers, model access and model outputs have separate terms.
 
-See docs/license-review.md for review scope, candidate licenses and unresolved obligations.
+See docs/license-review.md for dependency inventory scope and third-party redistribution obligations.

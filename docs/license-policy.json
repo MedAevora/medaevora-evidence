@@ -1,6 +1,6 @@
 {
-  "project_license": null,
+  "project_license": "MIT OR Apache-2.0",
   "approved_expressions": [],
   "approved_packages": [],
-  "note": "Policy pending project owner approval. Inventory is generated for review."
+  "note": "Project owner approved dual-licensing MedAevora Evidence under MIT OR Apache-2.0 on 2026-12-23. Third-party dependency expressions remain listed for ongoing SBOM review."
 }

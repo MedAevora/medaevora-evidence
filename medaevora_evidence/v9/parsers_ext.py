@@ -128,7 +128,8 @@ def _parse_ris_tolerant(text: str, db: str) -> list[dict[str, Any]]:
 
     out = []
     for idx, d in enumerate(records, 1):
-        g = lambda *ks: next((d[k][0] for k in ks if d.get(k)), "")
+        def g(*ks, _rec=d):
+            return next((_rec[k][0] for k in ks if _rec.get(k)), "")
         sp, ep = g("SP", "PG"), g("EP")
         out.append(
             _normalize_rec(
@@ -176,7 +177,8 @@ def _parse_cnki_refworks(text: str, db: str) -> list[dict[str, Any]]:
                 fields[last][-1] += " " + line.strip()
         if not fields:
             continue
-        g = lambda *ks: next((fields[k][0] for k in ks if fields.get(k)), "")
+        def g(*ks, _rec=fields):
+            return next((_rec[k][0] for k in ks if _rec.get(k)), "")
         if is_endnote:
             rec = {
                 "title": g("T"),
@@ -330,8 +332,8 @@ def _parse_wos_tagged(text: str, db: str) -> list[dict[str, Any]]:
             fields = {"PT": [line[3:].strip()]}
             last = "PT"
         elif line.strip() == "ER" and fields is not None:
-            def first(tag):
-                return " ".join(fields.get(tag, []))
+            def first(tag, _rec=fields):
+                return " ".join(_rec.get(tag, []))
 
             if first("TI"):
                 out.append(_normalize_rec(db, {

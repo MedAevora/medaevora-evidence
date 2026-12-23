@@ -5,7 +5,7 @@ from importlib.abc import Loader, MetaPathFinder
 from importlib.util import find_spec, spec_from_loader
 import sys
 
-from medaevora_evidence import __version__
+from medaevora_evidence import __version__ as __version__
 
 
 # Resolve both names to one module so configuration, registries and locks are shared.
