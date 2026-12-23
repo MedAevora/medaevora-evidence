@@ -380,6 +380,14 @@ details {
 .project-actions button {
   font-size: 12px;
 }
+.tag.warn-tag {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+.warn-btn {
+  color: #b45309;
+}
 .trash-section {
   margin-top: 14px;
   padding-top: 10px;

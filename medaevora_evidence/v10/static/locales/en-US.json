@@ -1421,5 +1421,13 @@
   "课题已彻底删除": "Project permanently deleted",
   "课题有正在运行的任务，请先停止后再移入回收站": "Stop running jobs before moving this project to Trash",
   "请先将课题移入回收站后再彻底删除": "Move this project to Trash before deleting it permanently",
-  "课题有正在运行的任务，请先停止后再删除": "Stop running jobs before deleting this project"
+  "课题有正在运行的任务，请先停止后再删除": "Stop running jobs before deleting this project",
+  "后台运行中（{count}）": "Running ({count})",
+  "中断任务（{count}）": "Interrupted ({count})",
+  "停止任务": "Stop job",
+  "已发送停止信号，请稍候刷新状态": "Stop signal sent; refresh shortly to check status",
+  "该课题当前有 {count} 个运行中或中断的任务。停止后即可移入回收站。": "This project has {count} running or interrupted background job(s). Stop them to move it to Trash.",
+  "停止任务并移入回收站": "Stop job & move to Trash",
+  "已发送停止信号，后台任务仍在收尾，请几秒后重试": "Stop signal sent; the background job is still shutting down — retry in a few seconds",
+  "已停止任务并将课题移入回收站": "Stopped job and moved project to Trash"
 }

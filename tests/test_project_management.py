@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import os
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from medaevora_evidence.v10 import store
+from medaevora_evidence.v10 import jobs, store
 from medaevora_evidence.v9 import config, web
 
 
@@ -101,16 +102,56 @@ class ProjectManagementTests(unittest.TestCase):
         )
         self.assertEqual(csrf_del.status_code, 403)
 
-        # Active job blocks archive.
+        # Truly live job in jobs.active blocks archive and reports alive=True.
+        live_event = threading.Event()
         with store.db() as con:
             con.execute(
                 "INSERT INTO jobs VALUES(?,?,?,?,?)",
-                ("job-1", pid_a, "running", store.now(), store.encode({})),
+                (
+                    "job-live",
+                    pid_a,
+                    "running",
+                    store.now(),
+                    store.encode(
+                        {
+                            "id": "job-live",
+                            "pid": pid_a,
+                            "status": "running",
+                            "options": {},
+                        }
+                    ),
+                ),
             )
-        blocked = self.client.post(f"/api/v10/projects/{pid_a}/archive", json={})
-        self.assertEqual(blocked.status_code, 409)
+        jobs.active["job-live"] = ({"id": "job-live", "pid": pid_a}, live_event)
+        try:
+            items = self.client.get("/api/v10/projects").json()
+            entry_a = next(x for x in items if x["id"] == pid_a)
+            self.assertEqual(entry_a["running_jobs"], 1)
+            self.assertTrue(entry_a["running_job_details"][0]["alive"])
+
+            blocked = self.client.post(f"/api/v10/projects/{pid_a}/archive", json={})
+            self.assertEqual(blocked.status_code, 409)
+
+            stopped = self.client.post(f"/api/v10/projects/{pid_a}/jobs/stop", json={})
+            self.assertEqual(stopped.status_code, 200)
+            self.assertEqual(stopped.json()["live_signaled"], 1)
+            self.assertTrue(live_event.is_set())
+        finally:
+            jobs.active.pop("job-live", None)
+
+        # Orphaned 'running' row left from a crashed/restarted server is reconciled automatically.
         with store.db() as con:
-            con.execute("UPDATE jobs SET status='complete' WHERE id='job-1'")
+            con.execute(
+                "UPDATE jobs SET status='running' WHERE id='job-live'",
+            )
+        items_after = self.client.get("/api/v10/projects").json()
+        entry_after = next(x for x in items_after if x["id"] == pid_a)
+        self.assertEqual(entry_after["running_jobs"], 0)
+        with store.db() as con:
+            status_row = con.execute(
+                "SELECT status FROM jobs WHERE id='job-live'"
+            ).fetchone()[0]
+        self.assertEqual(status_row, "paused")
 
         # Move to Trash hides from active listing and shows in archived listing.
         archived = self.client.post(f"/api/v10/projects/{pid_a}/archive", json={})

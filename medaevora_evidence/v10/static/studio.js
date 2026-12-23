@@ -748,7 +748,7 @@ function keepCurrentInView(container, horizontal = false) {
 
 function renderWorkspace(route) {
   const picker = $("projectPicker");
-  if (p) projectTitles.set(p.id, p.title);
+  if (p && !p.archived) projectTitles.set(p.id, p.title);
   picker.innerHTML = projectTitles.size
     ? select(
         "workspaceProject",
@@ -1061,9 +1061,33 @@ async function command(a, d) {
     notify(T("课题已重命名"));
     return;
   }
+  if (a === "stopProjectJobs") {
+    await request("/projects/" + d + "/jobs/stop", {});
+    await home();
+    notify(T("已发送停止信号，请稍候刷新状态"));
+    return;
+  }
   if (a === "archiveProject") {
     const q = projectMeta.get(d);
     if (!q) return;
+    if (q.running_jobs) {
+      dialog(
+        T("移入回收站"),
+        note(
+          T("该课题当前有 {count} 个运行中或中断的任务。停止后即可移入回收站。", {
+            count: studioLocale.number(q.running_jobs),
+          }),
+          "warn",
+        ) +
+          "<p><strong>" +
+          E(q.title) +
+          "</strong></p>" +
+          actions(
+            btn("stopAndArchiveProject", "停止任务并移入回收站", "primary", d),
+          ),
+      );
+      return;
+    }
     dialog(
       T("移入回收站"),
       note("课题将移入回收站，所有版本、分析结果与附件都会保留，可随时恢复。") +
@@ -1072,6 +1096,30 @@ async function command(a, d) {
         "</strong></p>" +
         actions(btn("confirmArchiveProject", "确认移入回收站", "primary", d)),
     );
+    return;
+  }
+  if (a === "stopAndArchiveProject") {
+    await request("/projects/" + d + "/jobs/stop", {});
+    let archivedOk = false;
+    for (let i = 0; i < 6; i++) {
+      try {
+        await request("/projects/" + d + "/archive", {});
+        archivedOk = true;
+        break;
+      } catch (err) {
+        if (i === 5) {
+          await home();
+          notify(T("已发送停止信号，后台任务仍在收尾，请几秒后重试"));
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+    }
+    if (archivedOk) {
+      modal.close();
+      await home();
+      notify(T("已停止任务并将课题移入回收站"));
+    }
     return;
   }
   if (a === "confirmArchiveProject") {

@@ -139,12 +139,29 @@ def _has_active_job(con, pid):
     )
 
 
-def listing(archived=False):
+def listing(archived=False, live_job_ids=None):
     with db() as con:
         archived_map = {
             r["pid"]: r["archived_at"]
             for r in con.execute("SELECT pid, archived_at FROM archived_projects")
         }
+        running_map = {}
+        for r in con.execute(
+            "SELECT id, pid, stamp, body FROM jobs WHERE status='running'"
+        ):
+            body = unpack(r["body"])
+            running_map.setdefault(r["pid"], []).append(
+                dict(
+                    id=r["id"],
+                    stamp=r["stamp"],
+                    step=body.get("step") or body.get("options", {}).get("until"),
+                    alive=(
+                        bool(live_job_ids and r["id"] in live_job_ids)
+                        if live_job_ids is not None
+                        else False
+                    ),
+                )
+            )
         items = con.execute(
             "SELECT body FROM revisions "
             "JOIN (SELECT pid, max(rev) rev FROM revisions GROUP BY pid) USING(pid,rev) "
@@ -156,6 +173,7 @@ def listing(archived=False):
             is_archived = p["id"] in archived_map
             if bool(archived) != is_archived:
                 continue
+            r_jobs = running_map.get(p["id"], [])
             item = dict(
                 id=p["id"],
                 title=p["title"],
@@ -166,6 +184,8 @@ def listing(archived=False):
                 reports=len(p["reports"]),
                 tasks=len(p["tasks"]),
                 archived=is_archived,
+                running_jobs=len(r_jobs),
+                running_job_details=r_jobs,
             )
             if is_archived:
                 item["archived_at"] = archived_map[p["id"]]

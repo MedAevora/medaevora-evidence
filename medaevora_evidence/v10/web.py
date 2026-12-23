@@ -71,12 +71,19 @@ def install(body: dict):
 
 @api.get("/projects")
 def listing(archived: bool = False):
-    return store.listing(archived=archived)
+    jobs.reconcile_orphaned()
+    return store.listing(archived=archived, live_job_ids=jobs.live_ids())
 
 
 @api.post("/projects")
 def create(body: dict):
     return saved(store.create(body), "创建课题")
+
+
+@api.post("/projects/{pid}/jobs/stop")
+def stop_project_jobs(pid: str):
+    store._assert_valid_pid(pid)
+    return jobs.cancel_project_jobs(pid)
 
 
 @api.post("/projects/{pid}/rename")
@@ -93,6 +100,7 @@ def rename_project(pid: str, body: dict):
 
 @api.post("/projects/{pid}/archive")
 def archive_project(pid: str, body: dict | None = None):
+    jobs.reconcile_orphaned(pid)
     reason = str((body or {}).get("reason", ""))
     try:
         return store.archive(pid, reason)
@@ -108,6 +116,7 @@ def unarchive_project(pid: str):
 
 @api.delete("/projects/{pid}")
 def delete_project(pid: str):
+    jobs.reconcile_orphaned(pid)
     try:
         return store.delete_permanently(pid)
     except RuntimeError as exc:
