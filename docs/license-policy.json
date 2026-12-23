@@ -1,6 +1,42 @@
 {
-  "project_license": null,
-  "approved_expressions": [],
-  "approved_packages": [],
-  "note": "Policy pending project owner approval. Inventory is generated for review."
+  "project_license": "MIT OR Apache-2.0",
+  "approved_expressions": [
+    "Apache-2.0",
+    "Apache-2.0 OR BSD-2-Clause",
+    "Apache-2.0 OR BSD-3-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+    "LicenseRef-Biopython-License-Agreement",
+    "MIT",
+    "MIT AND PSF-2.0",
+    "MIT-0",
+    "MIT-CMU",
+    "PSF-2.0"
+  ],
+  "approved_packages": [
+    "bib-dedupe==0.11.0",
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "cycler==0.12.1",
+    "defusedxml==0.7.1",
+    "et_xmlfile==2.0.0",
+    "fonttools==4.69.1",
+    "h11==0.16.0",
+    "interface_meta==2.0.1",
+    "jaraco.classes==3.4.0",
+    "kiwisolver==1.5.1",
+    "matplotlib==3.11.2",
+    "number-parser==0.3.2",
+    "openpyxl==3.1.5",
+    "patsy==1.0.3",
+    "pyalex==0.21",
+    "requests==2.34.2",
+    "rispy==0.10.0",
+    "scipy==1.18.1",
+    "search-query==0.15.0",
+    "tqdm==4.70.2",
+    "tzdata==2026.6"
+  ],
+  "note": "Project owner approved dual-licensing MedAevora Evidence under MIT OR Apache-2.0 on 2026-12-23. Permissive SPDX expressions and exact locked versions lacking SPDX headers are enumerated above (certifi MPL-2.0 and tqdm MPL-2.0 AND MIT used unmodified from PyPI); any version bump or new expression triggers review."
 }

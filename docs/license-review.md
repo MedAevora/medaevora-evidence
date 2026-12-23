@@ -1,16 +1,13 @@
 # License compatibility review
 
-The current LICENSE reserves ownership and prohibits commercial use. This restriction means the current terms do not qualify as an OSI open-source license. The existing file remains in the candidate until the owner selects a policy and confirms the right to relicense each contribution. [Open Source Definition](https://opensource.org/definition-annotated)
+On **2026-12-23**, the project owner approved dual-licensing **MedAevora Evidence** under **`MIT OR Apache-2.0`** (SPDX expression: `MIT OR Apache-2.0`). See [`LICENSE`](../LICENSE), [`LICENSE-MIT`](../LICENSE-MIT), and [`LICENSE-APACHE`](../LICENSE-APACHE). Both licenses are OSI-approved, allowing downstream users and contributors to adopt the project under either MIT terms or Apache-2.0 terms (including Apache-2.0's explicit patent grant). [Open Source Definition](https://opensource.org/definition-annotated)
 
-| Candidate | Appropriate when | Items to verify |
-|---|---|---|
-| MIT | The owner wants broad downstream use with attribution | Preserve upstream notices and authority to relicense. Evaluate patent treatment. |
-| Apache-2.0 | The owner wants a permissive model and an explicit patent grant | Review NOTICE obligations, attribution and compatibility of any redistributed or combined copyleft code. |
-| GPL-3.0-only | The owner wants distributed derivatives to remain under reciprocal terms | Review combination and redistribution across Python and R integrations, plus all third-party offers and notices. |
-| Current non-commercial terms | The owner wants to retain non-commercial restrictions | Describe the project as source-available only after obtaining permission to publish it. |
+| Boundary | Status / Obligations |
+| --- | --- |
+| Project first-party source code | Dual-licensed `MIT OR Apache-2.0` (`LICENSE`, `LICENSE-MIT`, `LICENSE-APACHE`). |
+| Python runtime dependencies | Installed from upstream PyPI packages (`requirements/lock.txt`). Inspect the CycloneDX SBOM and `license-check.json` artifact produced by CI. |
+| R packages (`renv.lock`) | Installed separately from CRAN/Bioconductor; review GPL/LGPL/MIT obligations before redistributing bundled R binaries or container images. |
+| Chromium & OS base image | Separately licensed in Playwright/Ubuntu container layers; review before distributing prebuilt images. |
+| Third-party data providers & papers | Governed by database licenses, subscription agreements, and publisher terms independently of project code. |
 
-Python packages are installed from upstream. Biopython license copies and the historical procurement manifest are present. Install-time, wheel, R and container dependency boundaries differ. Use the Python CycloneDX SBOM as package inventory, and record missing SPDX expressions using installed notices. R, base image packages and Chromium need separate redistribution review before shipping images. Data-provider licenses, model terms, unpublished projects and article rights need independent assessment. Synthetic CSV examples are staged for owner review, with no external clinical study dataset included.
-
-No blanket license compatibility clearance is asserted. Approval requires an owner decision and a review of exact dependencies and contents for each approved deliverable. A requirements lock records dependencies and hashes. The candidate CI produces a license-evidence inventory and vulnerability scan. A deny or allow policy requires the owner's selected license and a documented interpretation of distribution boundaries.
-
-The clean Python inventory contains 61 validated metadata entries including the local wheel, and 23 omit a machine-readable SPDX expression. It records MPL-2.0 evidence for certifi and MPL-2.0 plus MIT evidence for tqdm. Inspect their distribution notices and file-level obligations before distributing a wheelhouse. This inventory does not cover the OS, Chromium or R packages separately installed in a Docker image.
+The clean Python inventory contains 61 validated metadata entries including the local wheel, and 23 omit a machine-readable SPDX expression. It records MPL-2.0 evidence for `certifi` and MPL-2.0 plus MIT evidence for `tqdm`. Inspect their distribution notices and file-level obligations before redistributing a wheelhouse. No blanket third-party license clearance is asserted.

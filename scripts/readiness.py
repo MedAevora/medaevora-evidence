@@ -33,6 +33,8 @@ DOCS = {
     "CITATION.cff",
     "THIRD_PARTY_NOTICES",
     "LICENSE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
     "pyproject.toml",
     "Dockerfile",
     "docker-compose.yml",

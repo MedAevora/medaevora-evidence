@@ -7,6 +7,8 @@ name = "medaevora-evidence"
 dynamic = ["version", "dependencies"]
 description = "Local-first evidence synthesis and meta-analysis workbench"
 readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE", "LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
 maintainers = [{name = "MedAevora"}]
 

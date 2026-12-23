@@ -458,27 +458,27 @@ def search_action(p, job, event):
         log_job(job, "running", "正在检索 " + name)
         last_update = 0.0
 
-        def progress(count, hits):
+        def progress(count, hits, _row=row, _name=name):
             nonlocal last_update
             now = time.monotonic()
             if now - last_update >= 0.7:
                 last_update = now
-                row.update(count=count, hits=hits, stamp=store.now())
-                checkpoint(job, "running", f"{name} 已取得 {count} 条")
+                _row.update(count=count, hits=hits, stamp=store.now())
+                checkpoint(job, "running", f"{_name} 已取得 {count} 条")
 
-        def assistance(message, seconds):
+        def assistance(message, seconds, _row=row, _name=name):
             if seconds:
-                row["assist_until"] = time.time() + seconds
-                row["assistance"] = message
-                log_job(job, "running", f"{name} · {message}")
+                _row["assist_until"] = time.time() + seconds
+                _row["assistance"] = message
+                log_job(job, "running", f"{_name} · {message}")
             else:
-                row.pop("assist_until", None)
-                row.pop("assistance", None)
-                checkpoint(job, "running", "继续检索 " + name)
+                _row.pop("assist_until", None)
+                _row.pop("assistance", None)
+                checkpoint(job, "running", "继续检索 " + _name)
 
-        def choose(choices, mode="input"):
+        def choose(choices, mode="input", _name=name):
             label = "公开检索框" if mode == "input" else "公开题录结果区"
-            log_job(job, "running", f"{name} · AI 识别{label}")
+            log_job(job, "running", f"{_name} · AI 识别{label}")
             try:
                 job["calls"] += 1
                 return ask(
@@ -486,11 +486,11 @@ def search_action(p, job, event):
                     "在给定候选中选择用于提交文献检索的输入框，或包含一组真实研究题录的结果区域。"
                     "仅返回 {id:整数或null}。不确定请返回 null。"
                     "不要选择登录、验证、站点导航、客服或其他输入。",
-                    {"database": name, "target": label, "candidates": choices},
+                    {"database": _name, "target": label, "candidates": choices},
                     language=opts.get("output_language"),
                 ).get("id")
             except (ValueError, LLMError):
-                job["errors"].append(name + " AI 未能识别" + label + "，可尝试手动检索")
+                job["errors"].append(_name + " AI 未能识别" + label + "，可尝试手动检索")
                 return None
 
         try:
