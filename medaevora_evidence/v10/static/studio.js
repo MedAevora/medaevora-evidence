@@ -1376,7 +1376,13 @@ async function command(a, d) {
       round: d,
       mode: clear ? "clear" : "include",
     });
-    recordFeedback(T("已采纳本轮所选范围的建议。"), "success");
+    const fb = $("screenFeedback");
+    const msg = T("已采纳本轮建议，已保存初筛决定 {screened} / {unique} 篇。", {
+      screened: studioLocale.number(p.counts?.screened ?? 0),
+      unique: studioLocale.number(p.counts?.unique ?? 0),
+    });
+    if (fb) fb.innerHTML = '<div class="notice ok-notice">' + E(msg) + "</div>";
+    recordFeedback(msg, "success");
   }
   if (a === "stageWork") {
     const [action, rid] = d.split("/");
@@ -1644,7 +1650,27 @@ async function command(a, d) {
       Math.min(pg, Math.ceil(reportsFor(step).length / 30) - 1),
     );
     render();
-    recordFeedback(T("已保存本页决定。"), "success");
+    const stillPending =
+      step === 6 && p.counts
+        ? Math.max(0, p.counts.unique - p.counts.screened)
+        : 0;
+    const msg =
+      step === 6 && p.counts
+        ? stillPending
+          ? T("已保存本页决定，仍有 {count} 篇待定。", {
+              count: studioLocale.number(stillPending),
+            })
+          : T("已保存全部初筛决定（纳入 {included} / 共 {unique} 篇），可前往第 7 步。", {
+              included: studioLocale.number(p.counts.sought),
+              unique: studioLocale.number(p.counts.unique),
+            })
+        : T("已保存本页决定。");
+    const fb = $("screenFeedback");
+    if (fb)
+      fb.innerHTML = stillPending
+        ? note(msg, "warn")
+        : '<div class="notice ok-notice">' + E(msg) + "</div>";
+    recordFeedback(msg, "success");
   }
   if (a === "preview") {
     uploadFile = $("file").files[0];

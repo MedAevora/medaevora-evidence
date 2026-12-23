@@ -388,7 +388,7 @@ details {
 .warn-btn {
   color: #b45309;
 }
-.ok-notice {
+.notice.ok-notice {
   background: #ecfdf5;
   border-color: #6ee7b7;
   color: #065f46;
@@ -408,8 +408,29 @@ details {
   font-size: 13px;
   margin: 6px 0;
 }
-#dedupFeedback:not(:empty) {
+#dedupFeedback:not(:empty),
+#screenFeedback:not(:empty) {
   margin: 10px 0;
+}
+.tag.ok-tag {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.tag.bad-tag {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+.adopt-banner {
+  background: #f0f9ff;
+  border: 1px solid #7dd3fc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.adopt-banner .notice {
+  margin: 0 0 8px;
 }
 .trash-section {
   margin-top: 14px;
