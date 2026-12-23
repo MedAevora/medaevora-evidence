@@ -1441,5 +1441,18 @@
   "未发现明显重复（DOI / PMID / 完全一致题名），全部入库报告已保留。": "No obvious duplicates (DOI / PMID / exact title) were found; all imported reports are retained.",
   "已预选 {chosen} / {total} 对；请确认每一行的处理方式后再进入筛选。": "{chosen} / {total} pairs preselected; confirm every row before continuing to screening.",
   "前往第 6 步：题名摘要筛选 →": "Go to Step 6: Title & abstract screening →",
-  "尚有 {count} 对存疑报告未选择处理方式，已为你定位到第一项。": "{count} uncertain pair(s) still need a decision; scrolled to the first one."
+  "尚有 {count} 对存疑报告未选择处理方式，已为你定位到第一项。": "{count} uncertain pair(s) still need a decision; scrolled to the first one.",
+  "可以手工初筛或发起一轮 AI 筛选。对某篇存疑时，点「AI 独立复筛」补充指示。": "Screen manually or run an AI screening round. Use 'Independent AI re-screen' to add instructions for any uncertain report.",
+  "本轮明确的 AI 纳排建议已处理完毕。": "All clear AI recommendations for this round have been applied.",
+  "有 {count} 篇待采纳的明确 AI 建议（不确定意见保留待复核，单项复核意见不会被批量采纳）。": "{count} clear AI recommendation(s) are ready to apply (uncertain items stay pending for review; single-item second opinions are not batch-applied).",
+  "仅采纳本轮纳入建议": "Apply inclusions only",
+  "AI 建议 · {decision}": "AI suggestion · {decision}",
+  "全文决定已全部保存（纳入 {count} 篇），可进入第 8 步提取数据。": "All full-text decisions saved ({count} included). Ready for Step 8 data extraction.",
+  "初筛已全部完成（纳入 {included} / 共 {unique} 篇），可进入第 7 步全文审查。": "Screening complete ({included} / {unique} included). Ready for Step 7 full-text review.",
+  "提示：有 {count} 篇排除/未获全文的报告尚未填写理由，第 13 步复核前需补全。": "Note: {count} excluded/unavailable report(s) are missing a reason; fill them in before Step 13 final review.",
+  "前往第 7 步：全文资格审查 →": "Go to Step 7: Full-text eligibility →",
+  "前往第 8 步：数据提取与核验 →": "Go to Step 8: Data extraction →",
+  "已采纳本轮建议，已保存初筛决定 {screened} / {unique} 篇。": "Applied this round's suggestions ({screened} / {unique} screening decisions saved).",
+  "已保存本页决定，仍有 {count} 篇待定。": "Saved this page; {count} report(s) are still pending.",
+  "已保存全部初筛决定（纳入 {included} / 共 {unique} 篇），可前往第 7 步。": "All screening decisions saved ({included} / {unique} included). Ready for Step 7."
 }

@@ -241,24 +241,18 @@ function screenTools() {
   const latest = rounds[0];
   const count =
     latest && p.reports.filter((r) => r.ai_screen?.round === latest.id);
+  const pendingAdopt = latest?.status === "done"
+    ? p.reports.filter((r) => {
+        const ai = r.ai_screen || {};
+        if (ai.round !== latest.id || r.full !== "pending") return false;
+        if (r.screen !== "pending" && !(latest.scope === "included" && r.screen === "include"))
+          return false;
+        return ai.decision === "include" || ai.decision === "exclude";
+      }).length
+    : 0;
   return (
     note(
-      T("可以手工初筛或发起一轮 AI 筛选。对某篇存疑时，点「AI 独立复筛」补充指示。核对报告后可在表格下方采纳整轮建议。"),
-    ) +
-    actions(
-      btn(
-        "openRound",
-        rounds.length ? T("发起下一轮 AI 筛选") : T("开始 AI 题名摘要筛选"),
-        "primary",
-        "",
-        searchBusy(),
-      ),
-      select(
-        "screenFilter",
-        "显示报告",
-        { all: "全部", pending: "待定", include: "已纳入", exclude: "已排除" },
-        screenFilter,
-      ),
+      T("可以手工初筛或发起一轮 AI 筛选。对某篇存疑时，点「AI 独立复筛」补充指示。"),
     ) +
     (latest
       ? note(
@@ -270,6 +264,22 @@ function screenTools() {
           }),
         )
       : "") +
+    screenAdoption(latest, pendingAdopt) +
+    actions(
+      btn(
+        "openRound",
+        rounds.length ? T("发起下一轮 AI 筛选") : T("开始 AI 题名摘要筛选"),
+        pendingAdopt ? "" : "primary",
+        "",
+        searchBusy(),
+      ),
+      select(
+        "screenFilter",
+        "显示报告",
+        { all: "全部", pending: "待定", include: "已纳入", exclude: "已排除" },
+        screenFilter,
+      ),
+    ) +
     (rounds.length
       ? summary(
           "筛选轮次记录",
@@ -287,31 +297,40 @@ function screenTools() {
   );
 }
 
-function screenAdoption() {
-  const latest = Object.values(p.screen_rounds || {}).sort(
-    (a, b) => b.number - a.number,
-  )[0];
-  return latest?.status === "done"
-    ? note(
-        T("以下操作作用于本轮全部符合条件的报告，包括其他页和筛选隐藏的报告。单项复核意见不会被批量采纳。"),
-      ) +
-        actions(
-          btn(
-            "adoptRoundInclude",
-            "采纳本轮纳入建议",
-            "",
-            latest.id,
-            searchBusy(),
-          ),
-          btn(
-            "adoptRoundClear",
-            "采纳本轮明确纳入与排除",
-            "",
-            latest.id,
-            searchBusy(),
-          ),
-        )
-    : "";
+function screenAdoption(latest, pendingAdopt) {
+  if (!latest || latest.status !== "done") return "";
+  if (!pendingAdopt) {
+    return (
+      '<div class="notice ok-notice">' +
+      E(T("本轮明确的 AI 纳排建议已处理完毕。")) +
+      "</div>"
+    );
+  }
+  return (
+    '<div class="adopt-banner">' +
+    note(
+      T("有 {count} 篇待采纳的明确 AI 建议（不确定意见保留待复核，单项复核意见不会被批量采纳）。", {
+        count: studioLocale.number(pendingAdopt),
+      }),
+    ) +
+    actions(
+      btn(
+        "adoptRoundClear",
+        "采纳本轮明确纳入与排除",
+        "primary",
+        latest.id,
+        searchBusy(),
+      ),
+      btn(
+        "adoptRoundInclude",
+        "仅采纳本轮纳入建议",
+        "",
+        latest.id,
+        searchBusy(),
+      ),
+    ) +
+    "</div>"
+  );
 }
 
 function fulltextTools() {
@@ -329,15 +348,23 @@ function fulltextTools() {
 
 function screenOpinion(r) {
   const ai = r.ai_screen;
+  const tagCls =
+    ai?.decision === "include"
+      ? "ok-tag"
+      : ai?.decision === "exclude"
+        ? "bad-tag"
+        : "warn-tag";
   const history = Object.values(r.screen_opinions || {}).sort(
     (a, b) =>
       p.screen_rounds?.[b.round]?.number - p.screen_rounds?.[a.round]?.number,
   );
   return (
     (ai
-      ? "<p><strong>AI 建议 · " +
-        E(decisionLabels[ai.decision]) +
-        "</strong> " +
+      ? '<p><span class="tag ' +
+        tagCls +
+        '">' +
+        E(T("AI 建议 · {decision}", { decision: T(decisionLabels[ai.decision]) })) +
+        "</span> " +
         E(ai.reason) +
         "</p>"
       : "") +
@@ -370,19 +397,50 @@ function records(n) {
   const c = p.counts;
   const full = n === 7;
   const count = reportsFor(n).length;
+  const missingReasons = p.reports.filter((r) =>
+    full
+      ? r.screen === "include" &&
+        ["exclude", "unavailable"].includes(r.full) &&
+        !(r.full_reason || r.reason || "").trim()
+      : r.screen === "exclude" && !(r.screen_reason || r.reason || "").trim(),
+  ).length;
+  const stepDone = full
+    ? p.workflow[6].status === "done"
+    : c.unique > 0 && c.screened === c.unique;
   return (
     (full ? fulltextTools() : screenTools()) +
-    note(
-      full
-        ? T("初筛纳入 {sought} 篇，已获得全文 {retrieved} 篇。", {
-            sought: studioLocale.number(c.sought),
-            retrieved: studioLocale.number(c.retrieved),
-          })
-        : T("已保存初筛决定 {screened} / {unique} 篇。", {
-            screened: studioLocale.number(c.screened),
-            unique: studioLocale.number(c.unique),
+    (stepDone
+      ? '<div class="notice ok-notice">' +
+        E(
+          full
+            ? T("全文决定已全部保存（纳入 {count} 篇），可进入第 8 步提取数据。", {
+                count: studioLocale.number(c.included_reports),
+              })
+            : T("初筛已全部完成（纳入 {included} / 共 {unique} 篇），可进入第 7 步全文审查。", {
+                included: studioLocale.number(c.sought),
+                unique: studioLocale.number(c.unique),
+              }),
+        ) +
+        "</div>"
+      : note(
+          full
+            ? T("初筛纳入 {sought} 篇，已获得全文 {retrieved} 篇。", {
+                sought: studioLocale.number(c.sought),
+                retrieved: studioLocale.number(c.retrieved),
+              })
+            : T("已保存初筛决定 {screened} / {unique} 篇。", {
+                screened: studioLocale.number(c.screened),
+                unique: studioLocale.number(c.unique),
+              }),
+        )) +
+    (missingReasons
+      ? note(
+          T("提示：有 {count} 篇排除/未获全文的报告尚未填写理由，第 13 步复核前需补全。", {
+            count: studioLocale.number(missingReasons),
           }),
-    ) +
+          "warn",
+        )
+      : "") +
     (full && p.strict
       ? note("选择全文决定并保存后，可登记两位研究者的独立意见和仲裁依据。")
       : "") +
@@ -508,15 +566,25 @@ function records(n) {
             ];
           }),
         ) +
+        '<div id="screenFeedback" aria-live="polite"></div>' +
         actions(
           btn(
             "screen",
             full ? T("保存本页全文决定") : T("保存本页初筛决定"),
-            "primary",
+            stepDone ? "" : "primary",
           ),
+          stepDone
+            ? btn(
+                "go",
+                full
+                  ? "前往第 8 步：数据提取与核验 →"
+                  : "前往第 7 步：全文资格审查 →",
+                "primary",
+                full ? 8 : 7,
+              )
+            : "",
         )
-      : note(full ? T("当前没有初筛已纳入的报告。") : T("此筛选条件下没有报告。"))) +
-    (full ? "" : screenAdoption())
+      : note(full ? T("当前没有初筛已纳入的报告。") : T("此筛选条件下没有报告。")))
   );
 }
 function files(r) {
