@@ -19,12 +19,21 @@ const roundScopes = {
   all: "全部尚未审查全文的报告",
 };
 const reportTitle = (r) => E(r.id + " · " + r.title);
-const reportsFor = (n) =>
-  n === 7
-    ? p.reports.filter((r) => r.screen === "include")
-    : n === 6 && screenFilter !== "all"
-      ? p.reports.filter((r) => r.screen === screenFilter)
-      : p.reports;
+const needsManualReview = (r) =>
+  r.screen === "pending" && (!r.ai_screen || r.ai_screen.decision === "uncertain");
+const reportsFor = (n) => {
+  if (n === 7) return p.reports.filter((r) => r.screen === "include");
+  if (n === 6) {
+    if (screenFilter === "needs_review")
+      return p.reports.filter(needsManualReview);
+    if (screenFilter !== "all")
+      return p.reports.filter((r) => r.screen === screenFilter);
+    return [...p.reports].sort(
+      (a, b) => Number(needsManualReview(b)) - Number(needsManualReview(a)),
+    );
+  }
+  return p.reports;
+};
 const pageReports = (n) => reportsFor(n).slice(page * 30, page * 30 + 30);
 const pager = (length) =>
   actions(
@@ -138,39 +147,72 @@ function dedupPanel() {
         )
       : "") +
     (pairs.length
-      ? T("<h2>确认 AI 建议与存疑报告</h2>") +
-        '<p class="muted-note" id="dedupProgress">' +
-        E(
-          T("已预选 {chosen} / {total} 对；请确认每一行的处理方式后再进入筛选。", {
-            chosen: studioLocale.number(chosenCount),
-            total: studioLocale.number(pairs.length),
-          }),
-        ) +
-        "</p>" +
-        table(
-          [T("两篇报告"), T("AI 建议及理由"), T("确认处理")],
-          pairs.map((pair, i) => [
-            pair.ids.map((id) => reportTitle(reports.get(id))).join("<br>"),
-            E(duplicateLabels[pair.decision] || T("存疑")) +
-              " · " +
-              E(pair.reason) +
-              btn(
-                "secondOpinion",
-                "AI 复核这两篇",
-                "flat",
-                pair.ids.join("/"),
-                searchBusy(),
-              ),
-            select(
-              "dedup" + i,
-              "",
-              duplicateLabels,
-              pair.confidence === "high" && pair.decision !== "uncertain"
-                ? pair.decision
-                : "",
-            ),
-          ]),
-        )
+      ? (() => {
+          const indexed = pairs.map((pair, i) => ({ pair, i }));
+          const isManual = (pair) =>
+            pair.confidence !== "high" || pair.decision === "uncertain";
+          const manualItems = indexed.filter(({ pair }) => isManual(pair));
+          const preItems = indexed.filter(({ pair }) => !isManual(pair));
+          const renderPairRows = (list) =>
+            table(
+              [T("两篇报告"), T("AI 建议及理由"), T("确认处理")],
+              list.map(({ pair, i }) => [
+                pair.ids.map((id) => reportTitle(reports.get(id))).join("<br>"),
+                E(duplicateLabels[pair.decision] || T("存疑")) +
+                  " · " +
+                  E(pair.reason) +
+                  btn(
+                    "secondOpinion",
+                    "AI 复核这两篇",
+                    "flat",
+                    pair.ids.join("/"),
+                    searchBusy(),
+                  ),
+                select(
+                  "dedup" + i,
+                  "",
+                  duplicateLabels,
+                  isManual(pair) ? "" : pair.decision,
+                ),
+              ]),
+            );
+          return (
+            T("<h2>确认 AI 建议与存疑报告</h2>") +
+            '<p class="muted-note" id="dedupProgress">' +
+            E(
+              T("待手动判断 {manual} 对 · AI 已预选 {chosen} / 共 {total} 对。", {
+                manual: studioLocale.number(manualItems.length),
+                chosen: studioLocale.number(chosenCount),
+                total: studioLocale.number(pairs.length),
+              }),
+            ) +
+            "</p>" +
+            (manualItems.length
+              ? '<div class="manual-focus"><h3>' +
+                E(
+                  T("待我手动判断（{count} 对）", {
+                    count: studioLocale.number(manualItems.length),
+                  }),
+                ) +
+                "</h3>" +
+                renderPairRows(manualItems) +
+                "</div>"
+              : "") +
+            (preItems.length
+              ? '<details class="preselected-group"' +
+                (manualItems.length ? "" : " open") +
+                "><summary>" +
+                E(
+                  T("AI 已预选高置信度（{count} 对，可展开复核）", {
+                    count: studioLocale.number(preItems.length),
+                  }),
+                ) +
+                "</summary>" +
+                renderPairRows(preItems) +
+                "</details>"
+              : "")
+          );
+        })()
       : T("<p>当前没有待确认的重复候选。</p>")) +
     summary(
       "查看入库报告",
@@ -250,9 +292,10 @@ function screenTools() {
         return ai.decision === "include" || ai.decision === "exclude";
       }).length
     : 0;
+  const manualReviewCount = p.reports.filter(needsManualReview).length;
   return (
     note(
-      T("可以手工初筛或发起一轮 AI 筛选。对某篇存疑时，点「AI 独立复筛」补充指示。"),
+      T("可以手工初筛或发起一轮 AI 筛选。对摘要不全或存疑的报告，可点击「AI 联网补全并复筛」查询公开文献库（PubMed / Europe PMC / OpenAlex / Crossref）。"),
     ) +
     (latest
       ? note(
@@ -273,10 +316,27 @@ function screenTools() {
         "",
         searchBusy(),
       ),
+      manualReviewCount || screenFilter === "needs_review"
+        ? btn(
+            "focusManualScreen",
+            screenFilter === "needs_review"
+              ? T("显示全部报告")
+              : T("集中查看待手动判断（{count} 篇）", {
+                  count: studioLocale.number(manualReviewCount),
+                }),
+            screenFilter === "needs_review" ? "" : "warn-action",
+          )
+        : "",
       select(
         "screenFilter",
         "显示报告",
-        { all: "全部", pending: "待定", include: "已纳入", exclude: "已排除" },
+        {
+          all: "全部（待判断置顶）",
+          needs_review: "待我手动判断",
+          pending: "待定",
+          include: "已纳入",
+          exclude: "已排除",
+        },
         screenFilter,
       ),
     ) +
@@ -467,23 +527,53 @@ function records(n) {
                       : ""))
                 : r.screen_reason || (!r.full_reason ? r.reason : ""),
             );
-            if (!full)
+            if (!full) {
+              const needsEnrich =
+                !r.abstract ||
+                r.abstract.length < 180 ||
+                r.ai_screen?.decision === "uncertain";
+              const webSources = (r.web_enrichment?.sources || [])
+                .map(
+                  (s) =>
+                    '<a class="source-link" target="_blank" rel="noopener" href="' +
+                    E(s.url) +
+                    '">' +
+                    E(s.name) +
+                    "</a>",
+                )
+                .join(" ");
               return [
                 title +
                   screenOpinion(r) +
+                  (webSources
+                    ? '<p class="source-links">' +
+                      E(T("联网核验来源：")) +
+                      webSources +
+                      "</p>"
+                    : "") +
                   (r.abstract
                     ? summary("查看摘要", "<p>" + E(r.abstract) + "</p>")
                     : T("<p>无摘要，请谨慎判断。</p>")) +
+                  '<div class="record-actions">' +
+                  btn(
+                    "webEnrichScreen",
+                    "AI 联网补全并复筛",
+                    needsEnrich ? "flat enrich-btn" : "flat",
+                    r.id,
+                    searchBusy(),
+                  ) +
                   btn(
                     "secondOpinion",
                     "AI 独立复筛",
                     "flat",
                     r.id,
                     searchBusy(),
-                  ),
+                  ) +
+                  "</div>",
                 screen,
                 reason,
               ];
+            }
             const eligibility = r.ai_eligibility || [];
             return [
               title +
@@ -566,7 +656,6 @@ function records(n) {
             ];
           }),
         ) +
-        '<div id="screenFeedback" aria-live="polite"></div>' +
         actions(
           btn(
             "screen",
@@ -584,7 +673,8 @@ function records(n) {
               )
             : "",
         )
-      : note(full ? T("当前没有初筛已纳入的报告。") : T("此筛选条件下没有报告。")))
+      : note(full ? T("当前没有初筛已纳入的报告。") : T("此筛选条件下没有报告。"))) +
+    '<div id="screenFeedback" aria-live="polite"></div>'
   );
 }
 function files(r) {

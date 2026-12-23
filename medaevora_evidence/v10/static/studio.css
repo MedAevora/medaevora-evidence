@@ -432,6 +432,51 @@ details {
 .adopt-banner .notice {
   margin: 0 0 8px;
 }
+.manual-focus {
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.manual-focus h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #92400e;
+}
+.preselected-group {
+  margin: 10px 0;
+}
+.warn-action {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+}
+.warn-action:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #78350f;
+}
+.enrich-btn {
+  color: #0369a1;
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  padding: 4px 8px;
+}
+.source-links {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.source-link {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-right: 4px;
+  border-radius: 4px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 11px;
+}
 .trash-section {
   margin-top: 14px;
   padding-top: 10px;

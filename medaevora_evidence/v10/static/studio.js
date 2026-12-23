@@ -1346,6 +1346,52 @@ async function command(a, d) {
         },
       ],
     });
+  if (a === "focusManualScreen") {
+    screenFilter = screenFilter === "needs_review" ? "all" : "needs_review";
+    page = 0;
+    render();
+    return;
+  }
+  if (a === "webEnrichScreen") {
+    const targetBtn = document.querySelector(
+      '[data-do="webEnrichScreen"][data-val="' + CSS.escape(d) + '"]',
+    );
+    if (targetBtn) {
+      targetBtn.disabled = true;
+      targetBtn.textContent = T("正在联网补全…");
+    }
+    try {
+      const resp = await request(
+        path() + "/reports/" + encodeURIComponent(d) + "/web-enrich-screen",
+        { rev: p.rev },
+      );
+      p = resp.project;
+      const enr = resp.enrichment;
+      render();
+      const fb = $("screenFeedback");
+      const summaryMsg = enr.enriched
+        ? T("已联网查询 {sources}，并更新 {rid} 的 AI 建议：{decision}。", {
+            sources: enr.sources.map((s) => s.name).join(" / "),
+            rid: d,
+            decision: T(decisionLabels[enr.decision] || "需人工判断"),
+          })
+        : enr.reason;
+      if (fb)
+        fb.innerHTML = enr.enriched
+          ? '<div class="notice ok-notice">' + E(summaryMsg) + "</div>"
+          : note(summaryMsg, "warn");
+      recordFeedback(summaryMsg, enr.enriched ? "success" : "warn");
+    } catch (err) {
+      if (targetBtn) {
+        targetBtn.disabled = false;
+        targetBtn.textContent = T("AI 联网补全并复筛");
+      }
+      const fb = $("screenFeedback");
+      if (fb) fb.innerHTML = note(err.message, "warn");
+      throw err;
+    }
+    return;
+  }
   if (a === "openRound")
     dialog(
       T("本轮 AI 题名摘要筛选"),
@@ -1910,6 +1956,10 @@ document.addEventListener("change", async (e) => {
   }
   if (e.target.id === "db")
     $("manualSearch").innerHTML = manualSearch(e.target.value);
+  if (/^dedup\d+$/.test(e.target.id)) {
+    e.target.classList.toggle("dedup-missing", !e.target.value);
+    e.target.closest("tr")?.classList.toggle("dedup-row-missing", !e.target.value);
+  }
   if (e.target.id === "screenFilter") {
     if (dirty && !confirm(T("放弃未保存的筛选编辑？"))) {
       e.target.value = screenFilter;

@@ -4,7 +4,8 @@
 
 <img src="docs/showcase/hero-banner.png" alt="MedAevora Evidence — Open Intelligence for Medicine & Science" width="100%" />
 
-<h3>🧬 本地医学循证与 Meta 分析工作台 &nbsp;·&nbsp; Local Workbench for Medical Evidence Synthesis</h3>
+<h3>🧬 从一个临床问题出发，直达期刊级循证出图 &nbsp;·&nbsp; Question to Publication-Ready Evidence</h3>
+<p><strong>既可全自动一路跑通，也可随时人工介入把关</strong> &nbsp;·&nbsp; <em>Full-Auto Pipeline or Human-in-the-Loop</em></p>
 <p><strong>创始人：</strong>Bin Li, MD, PhD &nbsp;·&nbsp; <strong>所属组织：</strong><a href="https://github.com/MedAevora">MedAevora</a> &nbsp;·&nbsp; <em>Open Intelligence for Medicine &amp; Science</em></p>
 
 <p>
@@ -40,18 +41,44 @@
 
 ---
 
-> [!NOTE]
-> **MedAevora Evidence** 是 MedAevora 旗下的本地医学循证系统，将文献检索、去重筛选、偏倚评价、数据提取、统计分析、版本留痕与期刊级出图连接在同一个本地工作台，支持中英文双语无缝切换。
+> [!IMPORTANT]
+> **提出一个临床研究问题，即可完成可追溯的循证医学分析与期刊级出图。**
+> **MedAevora Evidence** 将研究方案设计、多库检索、去重筛选、摘要联网补全与 AI 复筛、偏倚风险评价、数据提取、Python/R 统计建模、SQLite 版本溯源及 PRISMA/期刊级图表整合进同一个**本地优先工作台**。支持**全自动一路推进直达出图**，也支持在任意环节**人工随时介入复核**——所有待决条目集中置顶，决策权始终掌握在研究者手中。
+
+```mermaid
+flowchart LR
+    Q["1. 提出临床问题\n与研究方案"] --> S["2. 多库文献检索\n或导入题录 / PDF / CSV"]
+    S --> D["3. 智能去重\n自动归档 + 待决置顶"]
+    D --> C["4. AI 初筛\n+ 联网补全复筛"]
+    C --> E["5. 数据提取\n与偏倚风险评价"]
+    E --> M["6. Python / R\n七大循证分析路线"]
+    M --> F["7. PRISMA 与期刊级\n高清图表 + 留痕包"]
+```
+
+<table width="100%">
+  <tr>
+    <th width="50%">⚡ 全自动模式 · 一路直达出图</th>
+    <th width="50%">🧑‍⚕️ 人工介入模式 · 关键节点精准把关</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      输入研究问题（或直接导入题录、PDF、Excel/CSV），系统自动串联方案建项、检索去重、高置信度筛选采纳、七大循证路线建模以及 SVG/PDF/高清 PNG 导出，全程生成不可变 SQLite 溯源记录。
+    </td>
+    <td valign="top">
+      任意环节均可暂停接管。第 5 步待决去重对与第 6 步不确定文献自动集中置顶；遇到摘要不全无法判断时，可一键点击 <strong>AI 联网补全并复筛</strong>（PubMed / Europe PMC / OpenAlex / Crossref），先补证据再由你拍板。
+    </td>
+  </tr>
+</table>
 
 <table width="100%">
   <tr>
     <td width="33%" valign="top">
       <h4>🔬 从研究问题出发</h4>
-      选定七大循证分析路线之一，登记研究方案，对接可用数据库，逐环节记录纳排决策。
+      一句话启动临床问题，选定七大循证分析路线，完成检索建库与全程留痕分析直至出图。
     </td>
     <td width="33%" valign="top">
       <h4>📚 从题录或 PDF 出发</h4>
-      批量导入与去重，开展题名摘要初筛与全文资格审查，留痕提取结构化数据。
+      批量导入与分组去重，聚焦待手动判断文献，支持联网补全摘要与可溯源字段提取。
     </td>
     <td width="33%" valign="top">
       <h4>📊 从 Excel / CSV 出发</h4>
@@ -156,16 +183,16 @@
   <tr>
     <td width="50%" valign="top">
       <ul>
-        <li>🔒 <strong>本地优先与全流程留痕</strong> — 使用本地 SQLite 记录课题版本、筛选决策与不可变分析运行快照。</li>
-        <li>🌐 <strong>中英双语一致体验</strong> — 自动识别浏览器语言，V9/V10 共享切换偏好，已覆盖 <strong>1,399</strong> 组双语词条与双语图表。</li>
+        <li>🔒 <strong>本地优先、回收站与任务管理</strong> — SQLite 全流程留痕，支持课题重命名、移入回收站、还原、彻底删除以及后台中断任务一键识别与清理。</li>
+        <li>🌐 <strong>中英双语一致体验</strong> — 自动识别浏览器语言，V9/V10 共享切换偏好，已覆盖 <strong>1,468</strong> 组双语词条与双语图表。</li>
         <li>📐 <strong>期刊级矢量与高清导出</strong> — 一键导出 SVG、PDF 及 300–1200 DPI PNG/TIFF，布局严密无遮挡裁切。</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <ul>
-        <li>🧩 <strong>零构建模块化前端</strong> — 拆分为 5 个职责清晰的 JS 模块（<code>studio-*.js</code>）并引入结构化任务消息码。</li>
-        <li>🧪 <strong>严密测试与可重复构建</strong> — 双次构建哈希校验、R 独立复算交叉验证、Playwright 冒烟测试与 <code>pip-audit</code>。</li>
-        <li>🤖 <strong>研究者把关的 AI 辅助</strong> — 可选接入模型辅助处理合规材料，所有建议与纳排结果须由研究者复核确认。</li>
+        <li>🎯 <strong>待人工判断集中队列</strong> — 第 5 步去重与第 6 步初筛自动把存疑条目集中置顶，高置信度项按需展开，大幅降低人工负担。</li>
+        <li>🌍 <strong>AI 联网补全并复筛</strong> — 遇到摘要不全时自动检索 PubMed、Europe PMC、OpenAlex 与 Crossref 补全元数据并二次研判，保留历史意见且绝不覆盖人工结论。</li>
+        <li>🧪 <strong>严密测试与可重复构建</strong> — 双次构建哈希校验、R 独立复算交叉验证、Playwright 冒烟测试、<code>mypy --strict</code>、<code>bandit</code> 与 <code>pip-audit</code>。</li>
       </ul>
     </td>
   </tr>
@@ -195,9 +222,9 @@
 
 | 系统 | 双击 / 运行项目根目录下的启动文件 |
 | :--- | :--- |
-| 🍎 **macOS** | 双击 **`Start MedAevora Evidence.command`** |
-| 🪟 **Windows** | 双击 **`Start MedAevora Evidence.bat`** |
-| 🐧 **Linux** | 双击或运行 **`Start MedAevora Evidence.sh`** |
+| 🪟 **Windows** | 双击 **`Start-Windows.bat`** |
+| 🍎 **macOS** | 双击 **`Start-macOS.command`** |
+| 🐧 **Linux** | 双击或运行 **`Start-Linux.sh`** |
 
 <sub>首次启动会自动检查 Python 3.10+、创建 <code>.venv</code>、安装依赖（按 <code>requirements.txt</code> 哈希缓存，后续启动无需重复安装），并自动打开浏览器；若服务已在运行，会直接打开工作台页面而不会报错。</sub>
 
@@ -252,7 +279,7 @@ docker compose up --build
 | 检查项 | 状态 | 说明 |
 | :--- | :---: | :--- |
 | 🐍 多平台测试与安全扫描 | ✅ 通过 | Ubuntu 3.10 / 3.12、Windows 3.12、`ruff`、`mypy --strict`、`bandit`、`pip-audit` |
-| 🌐 双语与端到端冒烟 | ✅ 通过 | 1,399 组 EN/ZH 词条一致 · 7 路线 R 交叉复算 · 17 源离线检索冒烟 |
+| 🌐 双语与端到端冒烟 | ✅ 通过 | 1,468 组 EN/ZH 词条一致 · 7 路线 R 交叉复算 · 17 源离线检索冒烟 |
 | 📦 候选产物可重复构建 | ✅ 已验证 | 双次构建 SHA-256 完全一致 · 隔离 venv wheel 校验 · Linux 容器 Chromium 校验 |
 | 🍎 托管 macOS Runner | ℹ️ 非阻塞 | 保留 CI 可见；因 GitHub 托管 arm64 容量排队暂移出阻塞门禁 |
 
