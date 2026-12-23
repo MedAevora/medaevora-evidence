@@ -1220,6 +1220,83 @@ def start(p, opts, previous=None):
         return snapshot
 
 
+def live_ids(pid=None):
+    with lock:
+        return {
+            jid
+            for jid, (job, _event) in active.items()
+            if pid is None or job.get("pid") == pid
+        }
+
+
+def reconcile_orphaned(pid=None):
+    """Mark SQLite jobs stuck in 'running' with no live worker thread as 'paused'."""
+    cleared = 0
+    with lock, store.db() as con:
+        con.execute("BEGIN IMMEDIATE")
+        query = "SELECT id, body FROM jobs WHERE status='running'"
+        params = ()
+        if pid is not None:
+            query += " AND pid=?"
+            params = (pid,)
+        rows = con.execute(query, params).fetchall()
+        for row in rows:
+            jid = row["id"]
+            if jid in active:
+                continue
+            j = json.loads(row["body"])
+            msg = "服务重启，可从已保存阶段恢复"
+            j.update(status="paused", message=msg)
+            structured = messages.classify(msg)
+            if structured:
+                j["message_code"] = structured["code"]
+                j["message_params"] = structured["params"]
+            con.execute(
+                "UPDATE jobs SET status='paused', stamp=?, body=? WHERE id=?",
+                (store.now(), store.encode(j), jid),
+            )
+            cleared += 1
+    return cleared
+
+
+def cancel_project_jobs(pid):
+    """Signal live worker threads for a project to cancel and clear stale running rows."""
+    live_signaled = 0
+    orphaned_cleared = 0
+    with lock, store.db() as con:
+        for jid, (job, event) in list(active.items()):
+            if job.get("pid") == pid:
+                job["request"] = "cancelled"
+                event.set()
+                live_signaled += 1
+        con.execute("BEGIN IMMEDIATE")
+        rows = con.execute(
+            "SELECT id, body FROM jobs WHERE pid=? AND status='running'", (pid,)
+        ).fetchall()
+        for row in rows:
+            jid = row["id"]
+            if jid in active:
+                continue
+            j = json.loads(row["body"])
+            msg = "已取消"
+            j.update(status="cancelled", message=msg)
+            structured = messages.classify(msg)
+            if structured:
+                j["message_code"] = structured["code"]
+                j["message_params"] = structured["params"]
+            con.execute(
+                "UPDATE jobs SET status='cancelled', stamp=?, body=? WHERE id=?",
+                (store.now(), store.encode(j), jid),
+            )
+            orphaned_cleared += 1
+    return dict(
+        id=pid,
+        stopped=live_signaled + orphaned_cleared,
+        live_signaled=live_signaled,
+        orphaned_cleared=orphaned_cleared,
+    )
+
+
 def control(jid, action):
     with lock:
         old = get(jid)
@@ -1241,4 +1318,22 @@ def control(jid, action):
             job["request"] = "paused" if action == "pause" else "cancelled"
             event.set()
             return old
+        if action == "cancel" and jid not in active:
+            with store.db() as con:
+                row = con.execute(
+                    "SELECT status, body FROM jobs WHERE id=?", (jid,)
+                ).fetchone()
+                if row and row["status"] == "running":
+                    j = json.loads(row["body"])
+                    msg = "已取消"
+                    j.update(status="cancelled", message=msg)
+                    structured = messages.classify(msg)
+                    if structured:
+                        j["message_code"] = structured["code"]
+                        j["message_params"] = structured["params"]
+                    con.execute(
+                        "UPDATE jobs SET status='cancelled', stamp=?, body=? WHERE id=?",
+                        (store.now(), store.encode(j), jid),
+                    )
+                    return j
         raise ValueError("当前任务状态不支持此操作")

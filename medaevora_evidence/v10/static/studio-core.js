@@ -268,8 +268,11 @@ async function home() {
   ]);
   projectTitles.clear();
   projectMeta.clear();
-  for (const q of [...projects, ...trashed]) {
+  for (const q of projects) {
     projectTitles.set(q.id, q.title);
+    projectMeta.set(q.id, q);
+  }
+  for (const q of trashed) {
     projectMeta.set(q.id, q);
   }
   renderWorkspace();
@@ -281,8 +284,19 @@ async function home() {
     T("）</h2>") +
     (projects.length
       ? projects
-          .map(
-            (q) =>
+          .map((q) => {
+            const rJobs = q.running_job_details || [];
+            const hasLive = rJobs.some((j) => j.alive);
+            const badge = q.running_jobs
+              ? '<span class="tag warn-tag">' +
+                E(
+                  T(hasLive ? "后台运行中（{count}）" : "中断任务（{count}）", {
+                    count: studioLocale.number(q.running_jobs),
+                  }),
+                ) +
+                "</span>"
+              : "";
+            return (
               '<div class="project-row">' +
               btn(
                 "open",
@@ -290,7 +304,9 @@ async function home() {
                   E(q.title) +
                   '</strong><span class="tag">' +
                   E(T(routes[q.route].title)) +
-                  "</span><small>" +
+                  "</span>" +
+                  badge +
+                  "<small>" +
                   E(
                     T("{reports} 篇报告 · {tasks} 个结局 · {date}", {
                       reports: studioLocale.number(q.reports),
@@ -303,10 +319,14 @@ async function home() {
                 q.id,
               ) +
               '<div class="project-actions">' +
+              (q.running_jobs
+                ? btn("stopProjectJobs", "停止任务", "flat warn-btn", q.id)
+                : "") +
               btn("renameProject", "重命名", "flat", q.id) +
               btn("archiveProject", "移入回收站", "flat danger", q.id) +
-              "</div></div>",
-          )
+              "</div></div>"
+            );
+          })
           .join("")
       : T("<p class=\"empty\">暂无课题。可从下方选择路线开始。</p>")) +
     (trashed.length
