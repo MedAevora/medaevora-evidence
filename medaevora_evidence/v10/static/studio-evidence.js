@@ -43,10 +43,31 @@ function dedupPanel() {
   const pairs = Object.values(p.dedup_candidates || {});
   const reports = new Map(p.reports.map((r) => [r.id, r]));
   const scan = p.dedup_scan;
+  const merged = p.reports.filter(
+    (r) => (r.records || []).length > 1 || (r.aliases || []).length > 0,
+  );
+  const chosenCount = pairs.filter(
+    (pair) => pair.confidence === "high" && pair.decision !== "uncertain",
+  ).length;
+  const sourceSummary = (r) => {
+    const counts = new Map();
+    for (const row of r.records || []) {
+      const label = dbName(row.db);
+      counts.set(label, (counts.get(label) || 0) + 1);
+    }
+    return [...counts.entries()].map(([k, n]) => k + " × " + n).join("、");
+  };
   return (
     note(
       "入库时系统已经按 DOI、PMID 和一致题名合并明显重复。AI 可检查相似标题及可能的跨语言版本；不同报告引用同一研究时，保留两篇并关联研究 ID。",
     ) +
+    (p.dedup_confirmed
+      ? '<div class="notice ok-notice">' +
+        E(
+          T("去重已确认，可随时进入第 6 步筛选。"),
+        ) +
+        "</div>"
+      : "") +
     T('<div class="metrics"><div><small>入库记录</small><strong class="value">') +
     p.counts.identified +
     T('</strong></div><div><small>已合并重复</small><strong class="value">') +
@@ -64,6 +85,47 @@ function dedupPanel() {
       ),
       btn("manualDedup", "自选两篇报告 · AI 复核或手动登记"),
     ) +
+    (merged.length
+      ? '<details class="merged-summary" open><summary>' +
+        E(
+          T("自动去重明细（已合并 {count} 组重复报告）", {
+            count: studioLocale.number(merged.length),
+          }),
+        ) +
+        "</summary>" +
+        table(
+          [T("保留报告"), T("合并条数"), T("来源分布")],
+          merged.slice(0, 50).map((r) => [
+            reportTitle(r) +
+              ((r.aliases || []).length
+                ? "<br><small>" +
+                  E(
+                    T("含合并标题：{titles}", {
+                      titles: r.aliases
+                        .map((a) => a.title || a.id)
+                        .slice(0, 3)
+                        .join("；"),
+                    }),
+                  ) +
+                  "</small>"
+                : ""),
+            E(
+              T("合并 {count} 条", {
+                count: studioLocale.number((r.records || []).length),
+              }),
+            ),
+            E(sourceSummary(r)),
+          ]),
+        ) +
+        (merged.length > 50
+          ? note(
+              T("仅展示前 50 组，共 {count} 组。", {
+                count: studioLocale.number(merged.length),
+              }),
+            )
+          : "") +
+        "</details>"
+      : note("未发现明显重复（DOI / PMID / 完全一致题名），全部入库报告已保留。")) +
     (scan
       ? note(
           T("本次检查 {count} 对候选。", { count: studioLocale.number(scan.pairs) }) +
@@ -77,6 +139,14 @@ function dedupPanel() {
       : "") +
     (pairs.length
       ? T("<h2>确认 AI 建议与存疑报告</h2>") +
+        '<p class="muted-note" id="dedupProgress">' +
+        E(
+          T("已预选 {chosen} / {total} 对；请确认每一行的处理方式后再进入筛选。", {
+            chosen: studioLocale.number(chosenCount),
+            total: studioLocale.number(pairs.length),
+          }),
+        ) +
+        "</p>" +
         table(
           [T("两篇报告"), T("AI 建议及理由"), T("确认处理")],
           pairs.map((pair, i) => [
@@ -109,13 +179,17 @@ function dedupPanel() {
           [T("报告"), "来源", "研究 ID"],
           pageReports(5).map((r) => [
             reportTitle(r),
-            E([...new Set(r.records.map((row) => dbName(row.db)))].join("、")),
+            E(sourceSummary(r)),
             E(r.studies.join("、") || T("待关联")),
           ]),
         ),
     ) +
+    '<div id="dedupFeedback" aria-live="polite"></div>' +
     actions(
       btn("confirmDedup", "确认去重并进入筛选", "primary", "", searchBusy()),
+      p.dedup_confirmed && !pairs.length
+        ? btn("go", "前往第 6 步：题名摘要筛选 →", "", 6)
+        : "",
       pairs.length && scan?.remaining
         ? btn("saveDedup", "保存本批处理", "", "", searchBusy())
         : "",

@@ -1275,14 +1275,41 @@ async function command(a, d) {
     const items = Object.values(p.dedup_candidates || {}).map((pair, i) => ({
       ids: pair.ids,
       decision: value("dedup" + i),
+      index: i,
     }));
-    if (items.some((pair) => !pair.decision))
-      throw Error(T("请先选择存疑报告的处理方式"));
-    await update(
-      "/dedup/confirm",
-      { items, confirm: a === "confirmDedup" },
-      a === "confirmDedup" ? 6 : 5,
-    );
+    const missing = items.filter((pair) => !pair.decision);
+    for (const item of items) {
+      const el = $("dedup" + item.index);
+      if (!el) continue;
+      el.classList.toggle("dedup-missing", !item.decision);
+      el.closest("tr")?.classList.toggle("dedup-row-missing", !item.decision);
+    }
+    const fb = $("dedupFeedback");
+    if (missing.length) {
+      const msg = T(
+        "尚有 {count} 对存疑报告未选择处理方式，已为你定位到第一项。",
+        { count: studioLocale.number(missing.length) },
+      );
+      if (fb) fb.innerHTML = note(msg, "warn");
+      const firstEl = $("dedup" + missing[0].index);
+      firstEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+      firstEl?.focus({ preventScroll: true });
+      throw Error(msg);
+    }
+    if (fb) fb.innerHTML = "";
+    try {
+      await update(
+        "/dedup/confirm",
+        {
+          items: items.map(({ ids, decision }) => ({ ids, decision })),
+          confirm: a === "confirmDedup",
+        },
+        a === "confirmDedup" ? 6 : 5,
+      );
+    } catch (err) {
+      if (fb) fb.innerHTML = note(err.message, "warn");
+      throw err;
+    }
   }
   if (a === "manualDedup")
     dialog(

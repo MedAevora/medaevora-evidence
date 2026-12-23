@@ -139,7 +139,14 @@ class ProjectManagementTests(unittest.TestCase):
         finally:
             jobs.active.pop("job-live", None)
 
-        # Orphaned 'running' row left from a crashed/restarted server is reconciled automatically.
+        # Orphaned 'running' row left from a crashed/restarted server is reconciled automatically
+        # on both project listing and direct project fetch.
+        with store.db() as con:
+            con.execute(
+                "UPDATE jobs SET status='running' WHERE id='job-live'",
+            )
+        direct_detail = self.client.get(f"/api/v10/projects/{pid_a}").json()
+        self.assertEqual(direct_detail["jobs"][0]["status"], "paused")
         with store.db() as con:
             con.execute(
                 "UPDATE jobs SET status='running' WHERE id='job-live'",

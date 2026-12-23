@@ -388,6 +388,29 @@ details {
 .warn-btn {
   color: #b45309;
 }
+.ok-notice {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+.merged-summary {
+  margin: 10px 0;
+}
+.dedup-missing {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
+}
+.dedup-row-missing td {
+  background: #fef2f2;
+}
+.muted-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0;
+}
+#dedupFeedback:not(:empty) {
+  margin: 10px 0;
+}
 .trash-section {
   margin-top: 14px;
   padding-top: 10px;
