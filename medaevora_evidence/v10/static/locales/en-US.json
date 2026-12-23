@@ -1429,5 +1429,17 @@
   "该课题当前有 {count} 个运行中或中断的任务。停止后即可移入回收站。": "This project has {count} running or interrupted background job(s). Stop them to move it to Trash.",
   "停止任务并移入回收站": "Stop job & move to Trash",
   "已发送停止信号，后台任务仍在收尾，请几秒后重试": "Stop signal sent; the background job is still shutting down — retry in a few seconds",
-  "已停止任务并将课题移入回收站": "Stopped job and moved project to Trash"
+  "已停止任务并将课题移入回收站": "Stopped job and moved project to Trash",
+  "去重已确认，可随时进入第 6 步筛选。": "Deduplication confirmed. You can proceed to Step 6 screening anytime.",
+  "自动去重明细（已合并 {count} 组重复报告）": "Auto-deduplication summary ({count} merged duplicate group(s))",
+  "保留报告": "Retained report",
+  "合并条数": "Merged count",
+  "来源分布": "Sources",
+  "含合并标题：{titles}": "Merged titles: {titles}",
+  "合并 {count} 条": "{count} merged",
+  "仅展示前 50 组，共 {count} 组。": "Showing first 50 of {count} groups.",
+  "未发现明显重复（DOI / PMID / 完全一致题名），全部入库报告已保留。": "No obvious duplicates (DOI / PMID / exact title) were found; all imported reports are retained.",
+  "已预选 {chosen} / {total} 对；请确认每一行的处理方式后再进入筛选。": "{chosen} / {total} pairs preselected; confirm every row before continuing to screening.",
+  "前往第 6 步：题名摘要筛选 →": "Go to Step 6: Title & abstract screening →",
+  "尚有 {count} 对存疑报告未选择处理方式，已为你定位到第一项。": "{count} uncertain pair(s) still need a decision; scrolled to the first one."
 }

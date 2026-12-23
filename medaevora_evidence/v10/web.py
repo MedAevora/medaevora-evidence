@@ -135,6 +135,8 @@ def migrate(pid: str, body: dict):
 
 @api.get("/projects/{pid}")
 def project(pid: str):
+    store._assert_valid_pid(pid)
+    jobs.reconcile_orphaned(pid)
     return store.detail(store.project(pid))
 
 
