@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright/python:v1.58.0-noble
+FROM mcr.microsoft.com/playwright/python:v1.66.1-noble
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -35,7 +35,7 @@ RUN if [ "$USE_ALIYUN_MIRRORS" = 1 ]; then \
     export PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/; \
     fi && \
     python3 -m pip install --no-cache-dir --ignore-installed \
-    -r /app/requirements.txt "playwright==1.58.0" "websockets>=12,<16" && \
+    -r /app/requirements.txt "playwright==1.66.1" "websockets>=12,<16" && \
     python3 -c "from pathlib import Path; from playwright.sync_api import sync_playwright; pw = sync_playwright().start(); p = Path(pw.chromium.executable_path); print('Chromium:', p); assert p.is_file(); pw.stop()"
 
 # Optional analysis image. The default deployment keeps its previous small dependency set.
