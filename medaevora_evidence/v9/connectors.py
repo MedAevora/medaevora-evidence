@@ -81,7 +81,7 @@ def _req_json(
 
 def pubmed_preflight(query: str, cancel_ev: Any = None) -> dict[str, Any]:
     base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
-    params: dict[str, Any] = {"db": "pubmed", "term": query, "retmode": "json", "retmax": 0, "tool": "MetaSearchStudioV9"}
+    params: dict[str, Any] = {"db": "pubmed", "term": query, "retmode": "json", "retmax": 0, "tool": "MedAevoraEvidence"}
     email = get_secret("NCBI_EMAIL")
     key = get_secret("NCBI_API_KEY")
     if email:
@@ -215,7 +215,7 @@ def _pubmed_fetch_slice(
     total_hits_hint: int | None = None,
 ) -> tuple[int, list[dict[str, Any]], str]:
     base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-    auth: dict[str, Any] = {"tool": "MetaSearchStudioV9"}
+    auth: dict[str, Any] = {"tool": "MedAevoraEvidence"}
     if email:
         auth["email"] = email
     if key:
@@ -1173,7 +1173,7 @@ def search_crossref(query: str, max_records: int = 200, cancel_ev: Any = None,
 
     url = "https://api.crossref.org/works"
     email = get_secret("UNPAYWALL_EMAIL") or get_secret("NCBI_EMAIL")
-    headers = {"User-Agent": f"MetaSearchStudio/9.0 ({f'mailto:{email}' if email else 'https://github.com'})"}
+    headers = {"User-Agent": f"MedAevora-Evidence/1.0 ({f'mailto:{email}' if email else 'https://github.com/MedAevora/medaevora-evidence'})"}
     out: list[dict[str, Any]] = []
     total = 0
     offset = 0
