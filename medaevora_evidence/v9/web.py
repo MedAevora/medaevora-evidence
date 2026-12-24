@@ -1432,7 +1432,7 @@ def serve(port: int = 8765, open_browser: bool = True, host: str = "127.0.0.1") 
 
     bind_host = (host or "127.0.0.1").strip()
     url = f"http://{bind_host}:{port}/studio"
-    print(f"MetaSearch Studio V10 研究工作台已启动：{url}", flush=True)
+    print(f"MedAevora Evidence 研究工作台已启动：{url}", flush=True)
     if open_browser and bind_host in ("127.0.0.1", "localhost"):
         def _open_when_ready():
             try:

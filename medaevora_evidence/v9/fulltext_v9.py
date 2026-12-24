@@ -15,7 +15,7 @@ from defusedxml import ElementTree as ET
 from .config import get_secret
 from .onboarding import run_in_browser_session
 
-_HEADERS = {"User-Agent": "MetaSearchStudio/9.0 (mailto:research@example.org)"}
+_HEADERS = {"User-Agent": "MedAevora-Evidence/1.0 (https://github.com/MedAevora/medaevora-evidence)"}
 _FT_JOBS: dict[str, dict[str, Any]] = {}
 _FT_LOCK = threading.Lock()
 

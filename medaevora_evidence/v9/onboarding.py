@@ -587,7 +587,7 @@ def cli_init_wizard(language: str = "zh-CN") -> int:
     def label(english: str, simplified_chinese: str) -> str:
         return simplified_chinese if language == "zh-CN" else english
 
-    print(label("\n=== MedAevora Evidence · Setup wizard ===", "\n=== MedAevora Evidence V9 · 首次使用初始化向导 ==="))
+    print(label("\n=== MedAevora Evidence · Setup wizard ===", "\n=== MedAevora Evidence · 首次使用初始化向导 ==="))
     environment = check_environment()
     print(label(f"[1/4] Environment: {environment['os']} | Python {environment['python']} | Chromium ready: {environment['playwright_chromium_ok']}", f"[1/4] 系统环境: {environment['os']} | Python {environment['python']} | Chromium 就绪: {environment['playwright_chromium_ok']}"))
     print(label(f"      Workspace: {environment['workspace']}", f"      工作区目录: {environment['workspace']}"))
