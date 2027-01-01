@@ -27,9 +27,9 @@ backports-tarfile==1.2.0 ; python_full_version < '3.12' \
     --hash=sha256:77e284d754527b01fb1e6fa8a1afe577858ebe4e9dad8919e34c862cb399bc34 \
     --hash=sha256:d75e02c268746e1b8144c278978b6e98e85de6ad16f8e4b0844a154557eca991
     # via jaraco-context
-bib-dedupe==0.11.0 \
-    --hash=sha256:acc4f20f7ead74f88fba1a8e194e8cff8a79f6e99fbe5233c6aba38dda4a98e0 \
-    --hash=sha256:d61c26575e5f054e5207d8cea933c112a8b9e0151a8265ec8e9d0969325a95bf
+bib-dedupe==0.12.0 \
+    --hash=sha256:79f080ab2642e066d5cd4d10c93b175e7cdfccf70e859538bbc42f1ee67e642e \
+    --hash=sha256:85b2fb22ecc4f973465d7a496f7f87b1a5b39f1d1a564bd84b75cf010d2d1987
     # via -r requirements.txt
 biopython==1.89 \
     --hash=sha256:047d1232ba00d0b9675ce3d7b94d15d10f7dee5d04cf064ba3691eddfde00c98 \
